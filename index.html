@@ -101,7 +101,7 @@ footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}foote
 const WA='5516996177428';
 // Fonte dos carros: link CSV da planilha publicada (Arquivo > Compartilhar > Publicar na Web > CSV).
 // Vazio = vitrine mostra aviso. Mesmas colunas do catálogo da Meta: id,title,description,price,image_link,additional_image_link,availability + ano,km,cambio
-const PLANILHA='';
+const PLANILHA='https://docs.google.com/spreadsheets/d/1Vyo3iGaCzf5rlRQvvZaJQoKGjZJj_vhDrB7Zqvh1DME/gviz/tq?tqx=out:csv&sheet=Carros';
 let carros=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=m=>'https://wa.me/'+WA+'?text='+encodeURIComponent(m);
