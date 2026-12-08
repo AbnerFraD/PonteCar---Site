@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ponte Car Intermediações</title>
+<meta name="claude:search" content="Rascunho de site de uma página para um intermediador de carros em Araraquara. Mostra uma vitrine de carros com botão que abre o WhatsApp, uma seção para quem quer comprar e outra para quem quer vender o carro. Visual azul-noite com detalhes âmbar e uma ilustração de ponte ao pôr do sol.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, de confiança, conversa de vizinho
+   IDEA: a ponte entre quem compra e quem vende, igual à marca
+   PICTURE: ponte pênsil com carro diante do sol (como o selo)
+   COLOUR and TYPE: marca Ponte Car, azul-noite, âmbar, gelo; Inter
+   LAYOUT: faixa escura com ponte, depois blocos claros, vitrine em cards */
+:root{color-scheme:light dark;--bg:light-dark(#F6F4EF,#0b1726);--card:light-dark(#fff,#102640);--ink:light-dark(#0E2A47,#F6F4EF);--mut:light-dark(#5b6b7c,#a9b5c2);--nv:#0E2A47;--dp:#081B30;--am:#F5A524;--line:light-dark(#e4e0d6,#1d3756)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1140px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0 0 12px}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px}
+p{margin:0 0 14px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--am);color:#081B30;font-weight:800;text-decoration:none}
+.btn.o{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{background:var(--dp);color:#F6F4EF;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px)}
+header .b{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}header img{width:44px;height:44px;border-radius:50%}
+header .btn{min-height:44px;padding:0 16px;font-size:15px}
+.hero{background:linear-gradient(180deg,#081B30,#0E2A47);color:#F6F4EF;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero p{color:#cfd8e2;font-size:18px}.hero .who{color:var(--am);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.hero svg{width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+.sell{background:var(--am);color:#081B30;border:0}.sell p{color:#2a2a2a}.sell .btn{background:#081B30;color:#F6F4EF}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:#081B30;color:var(--am);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:18px}
+.car{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.car .ph{aspect-ratio:4/3;background:#0E2A47;display:grid;place-items:center}.car .ph img{width:100%;height:100%;object-fit:cover}.car .ph svg{width:60%}
+.car .tx{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}.car .pr{font-size:22px;font-weight:800;white-space:nowrap}.car .mt{color:var(--mut);font-size:14px}
+.car .btn{margin-top:10px;justify-content:center}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px;counter-reset:s}
+.steps div{border-top:4px solid var(--am);padding-top:12px}.steps b{display:block;font-size:18px}.steps span{color:var(--mut);font-size:15px}
+.me{display:flex;gap:22px;align-items:center}.me .av{flex:none;width:110px;height:110px;border-radius:50%;background:var(--nv);display:grid;place-items:center;color:var(--am);font-weight:800;font-size:34px}
+footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}footer a{color:var(--am)}
+.fab{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 6px 18px #0005}
+@media(max-width:800px){.hero,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header .b span{display:none}.me{flex-direction:column;text-align:center}}
+@media(prefers-reduced-motion:no-preference){.car{transition:transform .2s}.car:hover{transform:translateY(-3px)}}
+.car{color:inherit;text-decoration:none}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:16px}.gal>*{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/3;background:#0E2A47;display:grid;place-items:center}.gal img{width:100%;height:100%;object-fit:cover}.gal svg{width:55%}
+.dg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.nav{display:flex;gap:8px;justify-content:center;margin-top:10px}.nav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.sp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.sp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.sp small{display:block;color:var(--mut);font-size:13px}
+.back{color:inherit;font-weight:700;display:inline-block;margin-bottom:14px}.desc{white-space:pre-line}
+@media(max-width:800px){.dg{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="b"><img alt="Ponte Car" src="data:image/jpeg;base64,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"><span>Ponte Car Intermediações</span></div>
+<a class="btn" data-msg="Olá, Abner! Vi o site da Ponte Car.">WhatsApp</a></header>
+
+<main id="home"><section class="band hero"><div>
+<h1>Compre ou venda seu carro em Araraquara com quem te acompanha</h1>
+<p>Você fala direto comigo pelo WhatsApp. Eu entendo o que você procura, filtro as opções e marco a visita para você ver o carro.</p>
+<p class="who">Abner Franco · intermediador de veículos</p>
+<div class="row"><a class="btn" data-msg="Olá, Abner! Quero comprar um carro.">Quero comprar</a><a class="btn o" data-msg="Olá, Abner! Quero vender meu carro.">Quero vender meu carro</a></div>
+</div>
+<svg viewBox="0 0 520 330" role="img" aria-label="Carro atravessando uma ponte diante do sol">
+<defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#F5A524"/></linearGradient></defs>
+<circle cx="260" cy="190" r="118" fill="url(#sun)"/>
+<rect x="0" y="250" width="520" height="80" fill="#081B30"/>
+<g fill="#081B30"><rect x="120" y="70" width="16" height="185"/><rect x="384" y="70" width="16" height="185"/><rect x="0" y="232" width="520" height="16"/></g>
+<g fill="none" stroke="#081B30" stroke-width="5"><path d="M0 210 Q64 214 128 74"/><path d="M128 74 Q260 210 392 74"/><path d="M392 74 Q456 214 520 210"/></g>
+<g stroke="#081B30" stroke-width="2.5"><path d="M170 112v120M210 140v92M250 152v80M290 150v82M330 136v96M360 110v122M40 206v26M80 190v42M440 190v42M480 206v26"/></g>
+<g transform="translate(222 200)"><path d="M0 26 L8 10 Q14 2 26 2 H54 Q64 2 70 10 L80 22 Q90 24 92 32 V36 H0Z" fill="#F6F4EF"/><path d="M14 12 Q18 6 26 6 H40 V18 H10Z M46 6 H54 Q60 6 64 12 L68 18 H46Z" fill="#0E2A47"/><circle cx="20" cy="36" r="7" fill="#081B30"/><circle cx="72" cy="36" r="7" fill="#081B30"/></g>
+<path d="M0 290 H520" stroke="#F5A524" stroke-width="2" stroke-dasharray="18 14" opacity=".5"/>
+</svg></section>
+
+<section class="band"><div class="in two">
+<div class="box"><span class="tag">Quero comprar</span><h2>Me diga o carro dos seus sonhos</h2>
+<p>Modelo, faixa de preço, se tem carro na troca e se vai pagar à vista ou financiado. Eu procuro entre carros selecionados e te mando só o que faz sentido.</p>
+<a class="btn" data-msg="Olá, Abner! Quero comprar um carro. Procuro: ">Contar o que procuro</a></div>
+<div class="box sell"><span class="tag">Quero vender</span><h2>Quer vender seu carro sem dor de cabeça?</h2>
+<p>Eu divulgo seu carro nos meus canais, atendo os curiosos e só te levo quem quer comprar de verdade. Mande as fotos e eu explico como funciona.</p>
+<a class="btn" data-msg="Olá, Abner! Quero vender meu carro. Modelo/ano: ">Avaliar meu carro</a></div>
+</div></section>
+
+<section class="band" id="carros"><div class="in">
+<h2>Carros disponíveis</h2><p>Toque no carro para ver todas as fotos e os detalhes.</p>
+<div class="cars" id="cars"></div>
+<p class="note" id="vazio">Estou atualizando a vitrine. Me chame no WhatsApp e eu te mando as opções do momento.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>Como funciona</h2>
+<div class="steps"><div><b>Você me chama</b><span>No WhatsApp, sem compromisso.</span></div><div><b>Eu filtro</b><span>Só te mostro carros que combinam com você.</span></div><div><b>Visita marcada</b><span>Eu agendo o horário para você ver o carro.</span></div><div><b>Negócio com calma</b><span>Te acompanho até você decidir.</span></div></div></div></section>
+
+<section class="band"><div class="in me"><div class="av">AF</div><div><h2>Quem sou eu</h2>
+<p>Sou Abner Franco, intermediador de veículos em Araraquara/SP. Meu trabalho é fazer a ponte entre quem quer comprar e quem quer vender, com atendimento direto e sem enrolação.</p></div></div></section>
+
+</main>
+<section class="band" id="det" hidden></section>
+<footer class="band">Ponte Car Intermediações · Araraquara/SP · WhatsApp (16) 99617-7428 · <a href="https://www.instagram.com/">Instagram</a></footer>
+<a class="fab" aria-label="Falar no WhatsApp" data-msg="Olá, Abner! Vi o site da Ponte Car."><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg></a>
+<script>{
+const WA='5516996177428';
+// Fonte dos carros: link CSV da planilha publicada (Arquivo > Compartilhar > Publicar na Web > CSV).
+// Vazio = vitrine mostra aviso. Mesmas colunas do catálogo da Meta: id,title,description,price,image_link,additional_image_link,availability + ano,km,cambio
+const PLANILHA='';
+let carros=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=m=>'https://wa.me/'+WA+'?text='+encodeURIComponent(m);
+const ico='<svg viewBox="0 0 92 44"><path d="M0 26 L8 10 Q14 2 26 2 H54 Q64 2 70 10 L80 22 Q90 24 92 32 V36 H0Z" fill="#F5A524"/><circle cx="20" cy="36" r="7" fill="#081B30"/><circle cx="72" cy="36" r="7" fill="#081B30"/></svg>';
+const img=(u,alt)=>u?`<img loading="lazy" alt="${esc(alt)}" src="${esc(u)}">`:ico;
+const preco=p=>/BRL/.test(p)?'R$ '+Number(p.replace(/[^\d.]/g,'')).toLocaleString('pt-BR'):p;
+function csv(t){const r=[];let row=[''],q=0;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){row[row.length-1]+='"';i++}else if(c=='"')q=0;else row[row.length-1]+=c}else if(c=='"')q=1;else if(c==',')row.push('');else if(c=='\n'){r.push(row);row=['']}else if(c!='\r')row[row.length-1]+=c}r.push(row);const h=r.shift().map(x=>x.trim());return r.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])))}
+function vitrine(){document.getElementById('vazio').hidden=carros.length>0;document.getElementById('cars').innerHTML=carros.map(c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph">${img(c.fotos[0],c.title)}</div><div class="tx"><h3>${esc(c.title)}</h3><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${esc(preco(c.price))}</span><span class="btn">Ver fotos e detalhes</span></div></a>`).join('')}
+const det=document.getElementById('det'),home=document.getElementById('home');
+function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice(7):'';const c=carros.find(x=>x.id==id);
+ det.hidden=!c;home.hidden=!!c;if(!c)return;
+ const f=c.fotos.length?c.fotos:['','',''];
+ det.innerHTML=`<div class="in"><a class="back" href="#carros">← Voltar aos carros</a><div class="dg"><div><div class="gal" id="gal">${f.map((u,i)=>`<div>${img(u,c.title+' foto '+(i+1))}</div>`).join('')}</div><div class="nav"><button id="pv" aria-label="Foto anterior">‹</button><button id="nx" aria-label="Próxima foto">›</button></div></div>
+ <div><h1>${esc(c.title)}</h1><div class="pr" style="font-size:30px;font-weight:800">${esc(preco(c.price))}</div><div class="sp"><div><small>Ano</small>${esc(c.ano)}</div><div><small>Km</small>${esc(c.km)}</div><div><small>Câmbio</small>${esc(c.cambio)}</div><div><small>Local</small>Araraquara/SP</div></div>
+ <p class="desc">${esc(c.description)}</p><a class="btn" href="${link('Olá, Abner! Tenho interesse no '+c.title+' '+c.ano+' que vi no site.')}">Tenho interesse, chamar no WhatsApp</a></div></div></div>`;
+ const g=document.getElementById('gal'),mv=d=>g.scrollBy({left:d*g.clientWidth,behavior:'smooth'});
+ document.getElementById('pv').onclick=()=>mv(-1);document.getElementById('nx').onclick=()=>mv(1);
+ g.tabIndex=0;g.onkeydown=e=>{if(e.key=='ArrowLeft')mv(-1);if(e.key=='ArrowRight')mv(1)};scrollTo(0,0)}
+addEventListener('hashchange',rota);vitrine();rota();
+if(PLANILHA)fetch(PLANILHA).then(r=>r.text()).then(t=>{carros=csv(t).filter(c=>c.availability!='out of stock'&&c.id).map(c=>({...c,fotos:[c.image_link,...(c.additional_image_link||'').split(/[|,]/)].filter(Boolean)}));vitrine();rota()}).catch(()=>{});
+for(const a of document.querySelectorAll('a[data-msg]'))a.href=link(a.dataset.msg);
+}</script></body></html>
