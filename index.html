@@ -32,7 +32,7 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
 .sell{background:var(--am);color:#081B30;border:0}.sell p,.sell li{color:#2a2a2a}.sell .btn{background:#081B30;color:#F6F4EF}.sell ol{margin:0 0 18px;padding-left:20px}.sell li{margin-bottom:6px}.box .btn{width:100%;justify-content:center}
 .tag{display:inline-block;font-size:13px;font-weight:700;background:#081B30;color:var(--am);border-radius:999px;padding:3px 10px;margin-bottom:10px}
-.fl{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.fl{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
 .fl input,.fl select{min-height:46px;font:500 16px Inter,system-ui,sans-serif;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 .fl input:focus-visible,.fl select:focus-visible{outline:3px solid var(--am);outline-offset:1px}
 .fs{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--mut);font-size:15px}
@@ -93,7 +93,7 @@ footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}foote
 
 <section class="band" id="carros"><div class="in">
 <h2>Carros disponíveis</h2><p>Toque no carro para ver todas as fotos e os detalhes.</p>
-<div id="busca" hidden><div class="fl"><input id="q" type="search" placeholder="Buscar modelo, ex.: Civic" aria-label="Buscar modelo"><select id="fm" aria-label="Marca"><option value="">Todas as marcas</option></select><select id="fa" aria-label="Ano mínimo"><option value="">Qualquer ano</option></select><select id="fo" aria-label="Ordenar"><option value="">Mais recentes</option><option value="pa">Menor preço</option><option value="pd">Maior preço</option><option value="ad">Ano mais novo</option></select></div><div class="fs"><span id="cnt"></span><div class="vw" role="group" aria-label="Visualização"><button id="v1" type="button" aria-pressed="true">Lista</button><button id="v3" type="button" aria-pressed="false">Grade</button></div><button id="lp" type="button">Limpar filtros</button></div></div>
+<div id="busca" hidden><div class="fl"><input id="q" type="search" placeholder="Buscar modelo, ex.: Civic" aria-label="Buscar modelo"><select id="fm" aria-label="Marca"><option value="">Todas as marcas</option></select><select id="fc" aria-label="Câmbio"><option value="">Manual ou automático</option><option value="m">Manual</option><option value="a">Automático</option></select><select id="fa" aria-label="Ano mínimo"><option value="">Qualquer ano</option></select><select id="fo" aria-label="Ordenar"><option value="">Mais recentes</option><option value="pa">Menor preço</option><option value="pd">Maior preço</option><option value="ad">Ano mais novo</option></select></div><div class="fs"><span id="cnt"></span><div class="vw" role="group" aria-label="Visualização"><button id="v1" type="button" aria-pressed="true">Lista</button><button id="v3" type="button" aria-pressed="false">Grade</button></div><button id="lp" type="button">Limpar filtros</button></div></div>
 <div class="cars" id="cars"></div>
 <p class="note" id="nada" hidden>Nenhum carro com esses filtros. <a href="#" data-msg="Olá, Abner! Procuro um carro que não achei no site: ">Me conte o que você procura no WhatsApp</a> que eu busco para você.</p>
 <p class="note" id="vazio">Estou atualizando a vitrine. Me chame no WhatsApp e eu te mando as opções do momento.</p>
@@ -126,15 +126,15 @@ const $=i=>document.getElementById(i),num=p=>Number(String(p).replace(/BRL/,'').
 function opts(){const ms=[...new Set(carros.map(c=>c.brand).filter(Boolean))].sort(),ys=[...new Set(carros.map(c=>yr(c.ano)).filter(Boolean))].sort((x,y)=>y-x);
  $('fm').innerHTML='<option value="">Todas as marcas</option>'+ms.map(m=>`<option>${esc(m)}</option>`).join('');$('fa').innerHTML='<option value="">Qualquer ano</option>'+ys.map(y=>`<option value="${y}">${y} ou mais novo</option>`).join('')}
 function vitrine(){$('vazio').hidden=carros.length>0;$('busca').hidden=carros.length<2;
- const q=norm($('q').value),m=$('fm').value,a=+$('fa').value||0,o=$('fo').value;
- let L=carros.filter(c=>(!q||norm(c.title+' '+c.brand).includes(q))&&(!m||c.brand==m)&&(!a||yr(c.ano)>=a));
+ const cb=$('fc').value,q=norm($('q').value),m=$('fm').value,a=+$('fa').value||0,o=$('fo').value;
+ let L=carros.filter(c=>(!q||norm(c.title+' '+c.brand).includes(q))&&(!m||c.brand==m)&&(!a||yr(c.ano)>=a)&&(!cb||(/manual/.test(norm(c.cambio))?'m':/auto|cvt|dct|tiptronic/.test(norm(c.cambio))?'a':'')==cb));
  if(o=='pa')L.sort((x,y)=>num(x.price)-num(y.price));if(o=='pd')L.sort((x,y)=>num(y.price)-num(x.price));if(o=='ad')L.sort((x,y)=>yr(y.ano)-yr(x.ano));
  $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;
  $('cars').innerHTML=L.map(c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph">${img(c.fotos[0],c.title)}</div><div class="tx"><h3>${esc(c.title)}</h3><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${esc(preco(c.price))}</span><span class="btn">Ver fotos e detalhes</span></div></a>`).join('')}
-for(const i of ['q','fm','fa','fo'])$(i).addEventListener('input',vitrine);
+for(const i of ['q','fm','fa','fo','fc'])$(i).addEventListener('input',vitrine);
 function vista(g){$('cars').classList.toggle('gr',g);$('v1').setAttribute('aria-pressed',!g);$('v3').setAttribute('aria-pressed',g);try{localStorage.setItem('pc-vista',g?'g':'l')}catch(e){}}
 $('v1').onclick=()=>vista(false);$('v3').onclick=()=>vista(true);try{if(localStorage.getItem('pc-vista')=='g')vista(true)}catch(e){}
-$('lp').onclick=()=>{$('q').value='';$('fm').value='';$('fa').value='';$('fo').value='';vitrine()};
+$('lp').onclick=()=>{$('q').value='';$('fm').value='';$('fa').value='';$('fo').value='';$('fc').value='';vitrine()};
 const det=document.getElementById('det'),home=document.getElementById('home');
 function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice(7):'';const c=carros.find(x=>x.id==id);
  det.hidden=!c;home.hidden=!!c;if(!c){document.title='Ponte Car Intermediações';return}
