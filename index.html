@@ -31,6 +31,12 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
 .sell{background:var(--am);color:#081B30;border:0}.sell p{color:#2a2a2a}.sell .btn{background:#081B30;color:#F6F4EF}
 .tag{display:inline-block;font-size:13px;font-weight:700;background:#081B30;color:var(--am);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.fl{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.fl input,.fl select{min-height:46px;font:500 16px Inter,system-ui,sans-serif;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.fl input:focus-visible,.fl select:focus-visible{outline:3px solid var(--am);outline-offset:1px}
+.fs{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--mut);font-size:15px}
+.fs button{background:none;border:0;color:inherit;font:700 15px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+@media(max-width:800px){.fl{grid-template-columns:repeat(2,minmax(0,1fr))}.fl input{grid-column:1/-1}}
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:18px}
 .car{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .car .ph{aspect-ratio:4/3;background:#0E2A47;display:grid;place-items:center}.car .ph img{width:100%;height:100%;object-fit:cover}.car .ph svg{width:60%}
@@ -84,7 +90,9 @@ footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}foote
 
 <section class="band" id="carros"><div class="in">
 <h2>Carros disponíveis</h2><p>Toque no carro para ver todas as fotos e os detalhes.</p>
+<div id="busca" hidden><div class="fl"><input id="q" type="search" placeholder="Buscar modelo, ex.: Civic" aria-label="Buscar modelo"><select id="fm" aria-label="Marca"><option value="">Todas as marcas</option></select><select id="fa" aria-label="Ano mínimo"><option value="">Qualquer ano</option></select><select id="fo" aria-label="Ordenar"><option value="">Mais recentes</option><option value="pa">Menor preço</option><option value="pd">Maior preço</option><option value="ad">Ano mais novo</option></select></div><div class="fs"><span id="cnt"></span><button id="lp" type="button">Limpar filtros</button></div></div>
 <div class="cars" id="cars"></div>
+<p class="note" id="nada" hidden>Nenhum carro com esses filtros. <a href="#" data-msg="Olá, Abner! Procuro um carro que não achei no site: ">Me conte o que você procura no WhatsApp</a> que eu busco para você.</p>
 <p class="note" id="vazio">Estou atualizando a vitrine. Me chame no WhatsApp e eu te mando as opções do momento.</p>
 </div></section>
 
@@ -111,7 +119,17 @@ const img=(u,alt)=>u?`<img loading="lazy" referrerpolicy="no-referrer" alt="${es
 const drv=u=>{u=(u||'').trim();const m=u.match(/drive\.google\.com\/.*?(?:[?&]id=|\/d\/)([\w-]{20,})/);return m?'https://lh3.googleusercontent.com/d/'+m[1]+'=w1600':u};
 const preco=p=>/BRL/.test(p)?'R$ '+Number(p.replace(/[^\d.]/g,'')).toLocaleString('pt-BR'):p;
 function csv(t){const r=[];let row=[''],q=0;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){row[row.length-1]+='"';i++}else if(c=='"')q=0;else row[row.length-1]+=c}else if(c=='"')q=1;else if(c==',')row.push('');else if(c=='\n'){r.push(row);row=['']}else if(c!='\r')row[row.length-1]+=c}r.push(row);const h=r.shift().map(x=>x.trim());return r.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()])))}
-function vitrine(){document.getElementById('vazio').hidden=carros.length>0;document.getElementById('cars').innerHTML=carros.map(c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph">${img(c.fotos[0],c.title)}</div><div class="tx"><h3>${esc(c.title)}</h3><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${esc(preco(c.price))}</span><span class="btn">Ver fotos e detalhes</span></div></a>`).join('')}
+const $=i=>document.getElementById(i),num=p=>Number(String(p).replace(/BRL/,'').replace(/[^\d.]/g,''))||0,yr=a=>parseInt(String(a).slice(0,4))||0,norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function opts(){const ms=[...new Set(carros.map(c=>c.brand).filter(Boolean))].sort(),ys=[...new Set(carros.map(c=>yr(c.ano)).filter(Boolean))].sort((x,y)=>y-x);
+ $('fm').innerHTML='<option value="">Todas as marcas</option>'+ms.map(m=>`<option>${esc(m)}</option>`).join('');$('fa').innerHTML='<option value="">Qualquer ano</option>'+ys.map(y=>`<option value="${y}">${y} ou mais novo</option>`).join('')}
+function vitrine(){$('vazio').hidden=carros.length>0;$('busca').hidden=carros.length<2;
+ const q=norm($('q').value),m=$('fm').value,a=+$('fa').value||0,o=$('fo').value;
+ let L=carros.filter(c=>(!q||norm(c.title+' '+c.brand).includes(q))&&(!m||c.brand==m)&&(!a||yr(c.ano)>=a));
+ if(o=='pa')L.sort((x,y)=>num(x.price)-num(y.price));if(o=='pd')L.sort((x,y)=>num(y.price)-num(x.price));if(o=='ad')L.sort((x,y)=>yr(y.ano)-yr(x.ano));
+ $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;
+ $('cars').innerHTML=L.map(c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph">${img(c.fotos[0],c.title)}</div><div class="tx"><h3>${esc(c.title)}</h3><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${esc(preco(c.price))}</span><span class="btn">Ver fotos e detalhes</span></div></a>`).join('')}
+for(const i of ['q','fm','fa','fo'])$(i).addEventListener('input',vitrine);
+$('lp').onclick=()=>{$('q').value='';$('fm').value='';$('fa').value='';$('fo').value='';vitrine()};
 const det=document.getElementById('det'),home=document.getElementById('home');
 function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice(7):'';const c=carros.find(x=>x.id==id);
  det.hidden=!c;home.hidden=!!c;if(!c)return;
@@ -123,6 +141,6 @@ function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice
  document.getElementById('pv').onclick=()=>mv(-1);document.getElementById('nx').onclick=()=>mv(1);
  g.tabIndex=0;g.onkeydown=e=>{if(e.key=='ArrowLeft')mv(-1);if(e.key=='ArrowRight')mv(1)};scrollTo(0,0)}
 addEventListener('hashchange',rota);vitrine();rota();
-if(PLANILHA)fetch(PLANILHA).then(r=>r.text()).then(t=>{carros=csv(t).filter(c=>c.availability!='out of stock'&&c.id).map(c=>({...c,km:/^\d+$/.test(c.km)?Number(c.km).toLocaleString('pt-BR')+' km':c.km,fotos:[c.image_link,...(c.additional_image_link||'').split(/[|,\s]+/)].map(drv).filter(Boolean)}));vitrine();rota()}).catch(()=>{});
+if(PLANILHA)fetch(PLANILHA).then(r=>r.text()).then(t=>{carros=csv(t).filter(c=>c.availability!='out of stock'&&c.id).map(c=>({...c,km:/^\d+$/.test(c.km)?Number(c.km).toLocaleString('pt-BR')+' km':c.km,fotos:[c.image_link,...(c.additional_image_link||'').split(/[|,\s]+/)].map(drv).filter(Boolean)}));opts();vitrine();rota()}).catch(()=>{});
 for(const a of document.querySelectorAll('a[data-msg]'))a.href=link(a.dataset.msg);
 }</script></body></html>
