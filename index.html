@@ -38,6 +38,9 @@ header .btn{min-height:44px;padding:0 16px;font-size:15px}
 .fs{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--mut);font-size:15px}
 .fs button{background:none;border:0;color:inherit;font:700 15px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
 @media(max-width:800px){.fl{grid-template-columns:repeat(2,minmax(0,1fr))}.fl input{grid-column:1/-1}}
+.vw{display:flex;gap:6px}.vw button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer;text-decoration:none}.vw button[aria-pressed=true]{background:var(--am);color:#081B30;border-color:var(--am)}
+.cars.gr{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cars.gr .mt,.cars.gr .btn{display:none}.cars.gr .tx{padding:8px 10px;gap:2px}.cars.gr h3{font-size:14px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cars.gr .pr{font-size:15px}
+@media(min-width:900px){.cars.gr h3{font-size:16px}.cars.gr .pr{font-size:19px}.cars.gr{gap:16px}}
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:18px}
 .car{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .car .ph{aspect-ratio:4/3;background:#0E2A47;display:grid;place-items:center}.car .ph img{width:100%;height:100%;object-fit:cover}.car .ph svg{width:60%}
@@ -90,7 +93,7 @@ footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}foote
 
 <section class="band" id="carros"><div class="in">
 <h2>Carros disponíveis</h2><p>Toque no carro para ver todas as fotos e os detalhes.</p>
-<div id="busca" hidden><div class="fl"><input id="q" type="search" placeholder="Buscar modelo, ex.: Civic" aria-label="Buscar modelo"><select id="fm" aria-label="Marca"><option value="">Todas as marcas</option></select><select id="fa" aria-label="Ano mínimo"><option value="">Qualquer ano</option></select><select id="fo" aria-label="Ordenar"><option value="">Mais recentes</option><option value="pa">Menor preço</option><option value="pd">Maior preço</option><option value="ad">Ano mais novo</option></select></div><div class="fs"><span id="cnt"></span><button id="lp" type="button">Limpar filtros</button></div></div>
+<div id="busca" hidden><div class="fl"><input id="q" type="search" placeholder="Buscar modelo, ex.: Civic" aria-label="Buscar modelo"><select id="fm" aria-label="Marca"><option value="">Todas as marcas</option></select><select id="fa" aria-label="Ano mínimo"><option value="">Qualquer ano</option></select><select id="fo" aria-label="Ordenar"><option value="">Mais recentes</option><option value="pa">Menor preço</option><option value="pd">Maior preço</option><option value="ad">Ano mais novo</option></select></div><div class="fs"><span id="cnt"></span><div class="vw" role="group" aria-label="Visualização"><button id="v1" type="button" aria-pressed="true">Lista</button><button id="v3" type="button" aria-pressed="false">Grade</button></div><button id="lp" type="button">Limpar filtros</button></div></div>
 <div class="cars" id="cars"></div>
 <p class="note" id="nada" hidden>Nenhum carro com esses filtros. <a href="#" data-msg="Olá, Abner! Procuro um carro que não achei no site: ">Me conte o que você procura no WhatsApp</a> que eu busco para você.</p>
 <p class="note" id="vazio">Estou atualizando a vitrine. Me chame no WhatsApp e eu te mando as opções do momento.</p>
@@ -129,6 +132,8 @@ function vitrine(){$('vazio').hidden=carros.length>0;$('busca').hidden=carros.le
  $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;
  $('cars').innerHTML=L.map(c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph">${img(c.fotos[0],c.title)}</div><div class="tx"><h3>${esc(c.title)}</h3><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${esc(preco(c.price))}</span><span class="btn">Ver fotos e detalhes</span></div></a>`).join('')}
 for(const i of ['q','fm','fa','fo'])$(i).addEventListener('input',vitrine);
+function vista(g){$('cars').classList.toggle('gr',g);$('v1').setAttribute('aria-pressed',!g);$('v3').setAttribute('aria-pressed',g);try{localStorage.setItem('pc-vista',g?'g':'l')}catch(e){}}
+$('v1').onclick=()=>vista(false);$('v3').onclick=()=>vista(true);try{if(localStorage.getItem('pc-vista')=='g')vista(true)}catch(e){}
 $('lp').onclick=()=>{$('q').value='';$('fm').value='';$('fa').value='';$('fo').value='';vitrine()};
 const det=document.getElementById('det'),home=document.getElementById('home');
 function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice(7):'';const c=carros.find(x=>x.id==id);
