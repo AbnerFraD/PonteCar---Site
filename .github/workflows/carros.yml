@@ -1,0 +1,18 @@
+name: Atualizar páginas dos carros
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/gerar_carros.py
+      - run: |
+          git add -A carro
+          if git diff --cached --quiet; then echo "sem mudanças"; exit 0; fi
+          git -c user.name="ponte-car-bot" -c user.email="actions@users.noreply.github.com" commit -m "Atualiza páginas dos carros"
+          git push
