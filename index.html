@@ -150,6 +150,6 @@ function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice
  document.getElementById('pv').onclick=()=>mv(-1);document.getElementById('nx').onclick=()=>mv(1);
  g.tabIndex=0;g.onkeydown=e=>{if(e.key=='ArrowLeft')mv(-1);if(e.key=='ArrowRight')mv(1)};scrollTo(0,0)}
 addEventListener('hashchange',rota);vitrine();rota();
-if(PLANILHA)fetch(PLANILHA).then(r=>r.text()).then(t=>{carros=csv(t).filter(c=>c.availability!='out of stock'&&c.id).map(c=>({...c,km:/^\d+$/.test(c.km)?Number(c.km).toLocaleString('pt-BR')+' km':c.km,fotos:[c.image_link,...(c.additional_image_link||'').split(/[|,\s]+/)].map(drv).filter(Boolean)}));opts();vitrine();rota()}).catch(()=>{});
+if(PLANILHA)fetch(PLANILHA).then(r=>r.text()).then(t=>{carros=csv(t).filter(c=>c.availability!='out of stock'&&c.id).reverse().map(c=>({...c,km:/^\d+$/.test(c.km)?Number(c.km).toLocaleString('pt-BR')+' km':c.km,fotos:[c.image_link,...(c.additional_image_link||'').split(/[|,\s]+/)].map(drv).filter(Boolean)}));opts();vitrine();rota()}).catch(()=>{});
 for(const a of document.querySelectorAll('a[data-msg]'))a.href=link(a.dataset.msg);
 }</script></body></html>
