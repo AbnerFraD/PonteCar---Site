@@ -100,7 +100,7 @@ def pagina_carro(c):
     extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     fotos = "".join(f'<img referrerpolicy="no-referrer" src="{E(u)}" alt="{E(nome)} foto {k+1}"{" loading=lazy" if k else ""}>' for k, u in enumerate(c["fotos"]))
     ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
-    outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:3]
+    outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:4]
     corpo = f"""<main class="in"><a href="/#carros">← Ver todos os carros</a><div class="g"><div class="gal">{fotos}</div><div>
 <h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div><div class="sp">{ficha}</div>
 <a class="btn" href="{E(wa(f"Tenho interesse no {nome} (código {i})."))}">Tenho interesse, chamar no WhatsApp</a></div></div>

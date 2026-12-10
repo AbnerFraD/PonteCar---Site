@@ -152,7 +152,7 @@ function vista(g){$('cars').classList.toggle('gr',g);$('v1').setAttribute('aria-
 $('v1').onclick=()=>vista(false);$('v3').onclick=()=>vista(true);try{if(localStorage.getItem('pc-vista')=='g')vista(true)}catch(e){}
 $('lp').onclick=()=>{$('q').value='';$('fm').value='';$('fa').value='';$('fo').value='';$('fc').value='';vitrine()};
 const det=document.getElementById('det'),home=document.getElementById('home');
-function pare(c){const p=num(c.price),o=carros.filter(x=>x.id!=c.id).sort((x,y)=>Math.abs(num(x.price)-p)-Math.abs(num(y.price)-p)).slice(0,3);
+function pare(c){const p=num(c.price),o=carros.filter(x=>x.id!=c.id).sort((x,y)=>Math.abs(num(x.price)-p)-Math.abs(num(y.price)-p)).slice(0,4);
  return o.length?`<div class="sim"><h2>Carros parecidos</h2><div class="cars gr">${o.map(cardH).join('')}</div></div>`:''}
 function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice(7):'';const c=carros.find(x=>x.id==id);
  det.hidden=!c;home.hidden=!!c;if(!c){document.title='Carros usados à venda em Araraquara | Ponte Car Intermediações';return}
