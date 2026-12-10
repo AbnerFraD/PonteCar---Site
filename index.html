@@ -105,7 +105,7 @@ body.nd .fab{display:none}body.nd footer{padding-bottom:110px}
 <div class="cars" id="cars"></div>
 <div class="box nada" id="nada" hidden><h3>Não encontrei esse carro agora</h3><p>Me diga qual você procura que eu busco para você.</p><a class="btn" id="nadaw">Me avisa no WhatsApp</a></div>
 <form class="box ped" id="pedido"><h3>Não achou o carro? Me diga qual procura</h3><p>Eu procuro entre carros selecionados e te envio o que faz sentido.</p>
-<div class="pf"><label>Modelo<input id="pm" required placeholder="Ex.: HB20 automático"></label><label>Ano a partir de<input id="pa" inputmode="numeric" placeholder="Ex.: 2018"></label><label>Até quanto (R$)<input id="pv" inputmode="numeric" placeholder="Ex.: 60.000"></label></div>
+<div class="pf"><label>Modelo<input id="pm" required placeholder="Ex.: HB20 automático"></label><label>Ano a partir de<input id="pa" inputmode="numeric" maxlength="4" placeholder="Ex.: 2018"></label><label>Até quanto (R$)<input id="pv" inputmode="numeric" placeholder="Ex.: 60.000"></label></div>
 <button class="btn" type="submit">Enviar no WhatsApp</button></form>
 <p class="note" id="vazio">Estou atualizando a vitrine. Me chame no WhatsApp e eu te mando as opções do momento.</p>
 </div></section>
@@ -152,7 +152,7 @@ function vitrine(){$('vazio').hidden=carregando||carros.length>0;
  const cb=$('fc').value,q=norm($('q').value),m=$('fm').value,a=+$('fa').value||0,o=$('fo').value;
  let L=carros.filter(c=>(!q||norm(c.title+' '+c.brand).includes(q))&&(!m||c.brand==m)&&(!a||yr(c.ano)>=a)&&(!cb||(/manual/.test(norm(c.cambio))?'m':/auto|cvt|dct|tiptronic/.test(norm(c.cambio))?'a':'')==cb));
  if(o=='pa')L.sort((x,y)=>num(x.price)-num(y.price));if(o=='pd')L.sort((x,y)=>num(y.price)-num(x.price));if(o=='ad')L.sort((x,y)=>yr(y.ano)-yr(x.ano));if(o=='aa')L.sort((x,y)=>yr(x.ano)-yr(y.ano));
- $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;$('nadaw').href=link('Olá, Abner! Procuro um carro'+($('q').value.trim()?': *'+$('q').value.trim()+'*':'')+'. Não achei no site.');
+ $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;$('nadaw').href=link('Olá, Abner!\n\nNão achei no site o carro que procuro.'+($('q').value.trim()?'\n🚗 *'+$('q').value.trim()+'*':''));
  $('cars').innerHTML=L.map(cardH).join('')}
 for(const i of ['q','fm','fa','fo','fc'])$(i).addEventListener('input',vitrine);
 function vista(g){$('cars').classList.toggle('gr',g);$('v1').setAttribute('aria-pressed',!g);$('v3').setAttribute('aria-pressed',g);try{localStorage.setItem('pc-vista',g?'g':'l')}catch(e){}}
@@ -186,7 +186,13 @@ addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key=='Escape')fechar();i
 addEventListener('hashchange',()=>{if(!lb.hidden)fechar()});
 addEventListener('hashchange',rota);vitrine();rota();
 if(PLANILHA)fetch(PLANILHA).then(r=>r.text()).then(t=>{carregando=false;carros=csv(t).filter(c=>c.availability!='out of stock'&&c.id).reverse().map(c=>({...c,km:/^\d+$/.test(c.km)?Number(c.km).toLocaleString('pt-BR')+' km':c.km,fotos:[c.image_link,...(c.additional_image_link||'').split(/[|,\s]+/)].map(drv).filter(Boolean)}));opts();vitrine();rota()}).catch(()=>{carregando=false;vitrine()});
-$('pedido').onsubmit=e=>{e.preventDefault();const m=$('pm').value.trim(),a=$('pa').value.replace(/\D/g,''),v=$('pv').value.replace(/\D/g,'');
- location.href=link('Olá, Abner! Procuro um *'+m+'*'+(a?', de '+a+' para cima':'')+(v?', até *R$ '+Number(v).toLocaleString('pt-BR')+'*':'')+'.')};
+const ANO=new Date().getFullYear(),dig=v=>v.replace(/\D/g,'');
+$('pv').addEventListener('input',e=>{const d=dig(e.target.value).slice(0,9);e.target.value=d?Number(d).toLocaleString('pt-BR'):''});
+for(const i of ['pa','pv'])$(i).addEventListener('input',e=>e.target.setCustomValidity(''));
+$('pedido').onsubmit=e=>{e.preventDefault();const m=$('pm').value.trim(),a=dig($('pa').value);let v=+dig($('pv').value)||0;
+ if(a&&(+a<1990||+a>ANO)){$('pa').setCustomValidity('Digite um ano entre 1990 e '+ANO+'.');$('pa').reportValidity();return}
+ if(v&&v<1000)v*=1000;
+ if(v&&v<5000){$('pv').setCustomValidity('Digite o valor completo, por exemplo 15.000.');$('pv').reportValidity();return}
+ location.href=link('Olá, Abner!\n\nProcuro:\n🚗 *'+m+'*'+(a?'\n📅 A partir de '+a:'')+(v?'\n💰 Até *R$ '+v.toLocaleString('pt-BR')+'*':''))};
 for(const a of document.querySelectorAll('a[data-msg]'))a.href=link(a.dataset.msg);
 }</script></body></html>
