@@ -33,7 +33,7 @@ def numero(v):
 
 reais = lambda n: "R$ " + f"{n:,}".replace(",", ".")
 auto = lambda c: bool(re.search(r"auto|cvt|dct|tiptronic", (c or "").lower()))
-wa = lambda m: f"https://wa.me/{WA}?text=" + urllib.request.quote("Olá, Abner! Vim pelo site da Ponte Car. " + m)
+wa = lambda m: f"https://wa.me/{WA}?text=" + urllib.request.quote("Olá, Abner! Vim pelo site da Ponte Car.\n\n" + m)
 
 carros, problemas = [], []
 for n, r in enumerate(linhas, start=2):
@@ -105,10 +105,10 @@ def pagina_carro(c):
     outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:4]
     corpo = f"""<main class="in"><a href="/#carros">← Ver todos os carros</a><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
 <h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div><div class="sp">{ficha}</div>
-<a class="btn" href="{E(wa(f"Tenho interesse no {nome} (código {i})."))}">Tenho interesse, chamar no WhatsApp</a></div></div>
+<a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a></div></div>
 <h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
 {"<h2>Carros parecidos</h2><div class='cars'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>
-<div class="zap"><b>{reais(c["valor"])}</b><a class="btn" href="{E(wa(f"Tenho interesse no {nome} (código {i})."))}">Chamar no WhatsApp</a></div>
+<div class="zap"><b>{reais(c["valor"])}</b><a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Chamar no WhatsApp</a></div>
 <script>const g=document.getElementById("gal"),n=document.getElementById("gc");if(n)g.onscroll=()=>n.textContent=Math.round(g.scrollLeft/(g.clientWidth||1))+1+" de "+g.children.length;</script>"""
     desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
     pagina(f"carro/{i}/", f"{nome} à venda em Araraquara | Ponte Car", desc, corpo, og_img=foto(c["image_link"], 1200), extra=extra)
@@ -140,7 +140,7 @@ LANDS = [("carros-usados-araraquara/", "Carros usados à venda em Araraquara", l
           "Carros automáticos usados à venda em Araraquara: conforto no trânsito. Veja fotos, preços e fale direto pelo WhatsApp.")]
 for cam, tit, f, desc in LANDS:
     lista = sorted(filter(f, carros), key=lambda c: c["valor"])
-    corpo = f'<main class="in"><h1>{tit}</h1><p>{desc}</p><p>{len(lista)} carro(s) disponível(is) agora.</p><div class="cars">{"".join(map(card, lista))}</div><p><a class="btn" href="{E(wa("Não achei o carro que procuro no site. Procuro: "))}">Não achou? Me diga qual carro procura</a></p></main>'
+    corpo = f'<main class="in"><h1>{tit}</h1><p>{desc}</p><p>{len(lista)} carro(s) disponível(is) agora.</p><div class="cars">{"".join(map(card, lista))}</div><p><a class="btn" href="{E(wa("Não achei no site o carro que procuro.\n🚗 Procuro: "))}">Não achou? Me diga qual carro procura</a></p></main>'
     pagina(cam, f"{tit} | Ponte Car", desc, corpo)
 
 hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
