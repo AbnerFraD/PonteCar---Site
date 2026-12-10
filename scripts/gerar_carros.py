@@ -1,42 +1,149 @@
-# Gera /carro/<id>/index.html com prévia (Open Graph) de cada carro à venda na planilha.
-import csv, io, html, json, os, re, shutil, urllib.request
+# Gera as páginas estáticas da Ponte Car a partir da planilha:
+#   /carro/<id>/  (página de cada carro, com prévia e dados para o Google)
+#   /carros-usados-araraquara/, /carros-ate-50-mil/, /carros-automaticos/
+#   sitemap.xml e status.json (lido pela checagem diária)
+# Uso: python3 scripts/gerar_carros.py [id]  -> com id, gera só esse carro (teste).
+import csv, html, io, json, os, re, shutil, sys, urllib.request
+from datetime import datetime, timezone
+
 CSV = "https://docs.google.com/spreadsheets/d/1Vyo3iGaCzf5rlRQvvZaJQoKGjZJj_vhDrB7Zqvh1DME/gviz/tq?tqx=out:csv&sheet=Carros"
 SITE = "https://pontecar.com.br"
-rows = list(csv.DictReader(io.StringIO(urllib.request.urlopen(CSV, timeout=60).read().decode("utf-8"))))
-def img(u):
+WA = "5516996177428"
+SO = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SO_ID", "")).strip()
+E = html.escape
+
+try:
+    texto = urllib.request.urlopen(CSV, timeout=60).read().decode("utf-8")
+    linhas = list(csv.DictReader(io.StringIO(texto)))
+except Exception as e:
+    sys.exit(f"ERRO: não consegui ler a planilha ({e}). Nada foi apagado.")
+if not linhas or "id" not in linhas[0]:
+    sys.exit("ERRO: planilha vazia ou sem a coluna id. Nada foi apagado.")
+
+def foto(u, w=1600):
     m = re.search(r"drive\.google\.com/.*?(?:[?&]id=|/d/)([\w-]{20,})", u or "")
-    return f"https://lh3.googleusercontent.com/d/{m.group(1)}=w1200" if m else (u or f"{SITE}/og.jpg")
-def preco(p):
-    n = re.sub(r"[^\d]", "", (p or "").split(".")[0])
-    return "R$ " + f"{int(n):,}".replace(",", ".") if n else ""
-os.makedirs("carro", exist_ok=True)
-ok = set()
-for r in rows:
-    i = (r.get("id") or "").strip()
-    if not re.fullmatch(r"[\w-]+", i) or (r.get("availability") or "").strip() == "out of stock":
-        continue
-    ok.add(i)
-    t = html.escape(f"{r.get('title','')} {r.get('ano','')} | {preco(r.get('price'))}".strip(" |"))
-    d = html.escape(" ".join((r.get("description") or "").split())[:180])
-    dest = f"{SITE}/#carro-{i}"
-    num = lambda v: re.sub(r"[^\d]", "", (v or "").split(".")[0] if "BRL" in (v or "") else (v or ""))
-    ld = {"@context": "https://schema.org", "@type": "Car", "name": f"{r.get('title','')} {r.get('ano','')}".strip(),
-          "brand": {"@type": "Brand", "name": r.get("brand", "")}, "vehicleModelDate": (r.get("ano") or "")[:4],
-          "vehicleTransmission": r.get("cambio", ""), "itemCondition": "https://schema.org/UsedCondition",
-          "image": img(r.get("image_link")), "url": f"{SITE}/carro/{i}/", "description": " ".join((r.get("description") or "").split())[:500],
-          "offers": {"@type": "Offer", "price": num(r.get("price")), "priceCurrency": "BRL", "availability": "https://schema.org/InStock", "url": f"{SITE}/carro/{i}/"}}
-    if num(r.get("km")): ld["mileageFromOdometer"] = {"@type": "QuantitativeValue", "value": num(r.get("km")), "unitCode": "KMT"}
-    ldj = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
-    page = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>{t} · Ponte Car</title>
-<meta property="og:type" content="website"><meta property="og:title" content="{t}"><meta property="og:description" content="{d}">
-<meta property="og:image" content="{html.escape(img(r.get('image_link')))}"><meta property="og:url" content="{SITE}/carro/{i}/">
-<script type="application/ld+json">{ldj}</script>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url={dest}">
-<script>location.replace("{dest}")</script></head><body><a href="{dest}">Ver o carro na Ponte Car</a></body></html>
+    return f"https://lh3.googleusercontent.com/d/{m.group(1)}=w{w}" if m else (u or "").strip()
+
+def numero(v):
+    v = (v or "").strip()
+    if "BRL" in v:
+        v = v.split(".")[0] if re.fullmatch(r"[\d.]+\s*BRL", v) and v.count(".") == 1 and len(v.split(".")[1].split()[0]) <= 2 else v
+    d = re.sub(r"[^\d]", "", v)
+    return int(d) if d else 0
+
+reais = lambda n: "R$ " + f"{n:,}".replace(",", ".")
+auto = lambda c: bool(re.search(r"auto|cvt|dct|tiptronic", (c or "").lower()))
+wa = lambda m: f"https://wa.me/{WA}?text=" + urllib.request.quote("Olá, Abner! Vim pelo site da Ponte Car. " + m)
+
+carros, problemas = [], []
+for n, r in enumerate(linhas, start=2):
+    try:
+        r = {k.strip(): (v or "").strip() for k, v in r.items() if k}
+        i = r.get("id", "")
+        if not i and not r.get("title"):
+            continue
+        if r.get("availability") == "out of stock":
+            continue
+        falta = [c for c in ("id", "title", "price", "image_link") if not r.get(c)]
+        if not re.fullmatch(r"[\w-]+", i):
+            falta.append("id com caractere inválido (use só letras, números e hífen)")
+        if not numero(r.get("price")):
+            falta.append("price sem número")
+        if falta:
+            problemas.append({"linha": n, "id": i, "carro": r.get("title", ""), "problema": ", ".join(dict.fromkeys(falta))})
+            continue
+        r["valor"] = numero(r["price"])
+        r["fotos"] = [foto(u) for u in [r["image_link"], *re.split(r"[|,\s]+", r.get("additional_image_link", ""))] if u.strip()]
+        r["nome"] = f"{r['title']} {r.get('ano', '')}".strip()
+        km = numero(r.get("km"))
+        r["kmtxt"] = f"{km:,} km".replace(",", ".") if km else r.get("km", "")
+        carros.append(r)
+    except Exception as e:
+        problemas.append({"linha": n, "id": r.get("id", ""), "carro": r.get("title", ""), "problema": f"linha não pôde ser lida ({e})"})
+
+CSS = """<link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#F6F4EF;color:#0E2A47;font:500 16px/1.55 Inter,system-ui,sans-serif}
+header{background:#081B30;color:#F6F4EF;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px)}header a{color:inherit;text-decoration:none;font-weight:800}
+.in{max-width:1100px;margin:0 auto;padding:24px max(5vw,16px)}h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;background:#F5A524;color:#081B30;font-weight:800;text-decoration:none;margin:4px 6px 4px 0}.btn.o{background:none;box-shadow:inset 0 0 0 2px #0E2A47}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px}.gal img{flex:0 0 100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;background:#0E2A47}
+.sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:14px 0}.sp div{background:#fff;border:1px solid #e4e0d6;border-radius:12px;padding:10px}.sp small{display:block;color:#5b6b7c}
+.pr{font-size:30px;font-weight:800}.desc{white-space:pre-line}.g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.car{background:#fff;border:1px solid #e4e0d6;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none}.car img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#0E2A47}.car div{padding:12px}.car b{display:block}
+footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15px}footer a{color:#F5A524}
+@media(max-width:760px){.g{grid-template-columns:1fr}}</style>"""
+TOPO = '<header><a href="/">Ponte Car Intermediações</a><a class="btn" href="{w}">Fale pelo WhatsApp</a></header>'
+RODAPE = """<footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br>
+<a href="/">Início</a> · <a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-ate-50-mil/">Carros até R$ 50 mil</a> · <a href="/carros-automaticos/">Carros automáticos</a></footer>"""
+
+def pagina(caminho, titulo, desc, corpo, og_img=f"{SITE}/og.jpg", extra=""):
+    url = f"{SITE}/{caminho}"
+    doc = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(titulo)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{E(og_img)}"><meta property="og:url" content="{url}">
+{extra}{CSS}</head><body>{TOPO.format(w=E(wa("Quero falar sobre um carro.")))}{corpo}{RODAPE}</body></html>
 """
-    os.makedirs(f"carro/{i}", exist_ok=True)
-    open(f"carro/{i}/index.html", "w", encoding="utf-8").write(page)
+    os.makedirs(caminho.rstrip("/") or ".", exist_ok=True)
+    open(os.path.join(caminho, "index.html"), "w", encoding="utf-8").write(doc)
+
+def card(c):
+    return f'<a class="car" href="/carro/{c["id"]}/"><img loading="lazy" referrerpolicy="no-referrer" src="{E(foto(c["image_link"], 800))}" alt="{E(c["nome"])}"><div><b>{E(c["nome"])}</b>{E(c["kmtxt"])} · {E(c.get("cambio", ""))}<br><b>{reais(c["valor"])}</b></div></a>'
+
+def pagina_carro(c):
+    i, nome = c["id"], c["nome"]
+    ld = {"@context": "https://schema.org", "@type": "Car", "name": nome, "brand": {"@type": "Brand", "name": c.get("brand", "")},
+          "vehicleModelDate": c.get("ano", "")[:4], "vehicleTransmission": c.get("cambio", ""), "itemCondition": "https://schema.org/UsedCondition",
+          "image": c["fotos"][:10], "url": f"{SITE}/carro/{i}/", "description": " ".join(c.get("description", "").split())[:500],
+          "offers": {"@type": "Offer", "price": c["valor"], "priceCurrency": "BRL", "availability": "https://schema.org/InStock", "url": f"{SITE}/carro/{i}/"}}
+    if numero(c.get("km")):
+        ld["mileageFromOdometer"] = {"@type": "QuantitativeValue", "value": numero(c.get("km")), "unitCode": "KMT"}
+    extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+    fotos = "".join(f'<img referrerpolicy="no-referrer" src="{E(u)}" alt="{E(nome)} foto {k+1}"{" loading=lazy" if k else ""}>' for k, u in enumerate(c["fotos"]))
+    ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
+    outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:3]
+    corpo = f"""<main class="in"><a href="/#carros">← Ver todos os carros</a><div class="g"><div class="gal">{fotos}</div><div>
+<h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div><div class="sp">{ficha}</div>
+<a class="btn" href="{E(wa(f"Tenho interesse no {nome} (código {i})."))}">Tenho interesse, chamar no WhatsApp</a>
+<a class="btn o" href="{E(wa(f"Quero simular o financiamento do {nome} (código {i})."))}">Simular financiamento</a></div></div>
+<h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
+{"<h2>Carros parecidos</h2><div class='cars'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>"""
+    desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
+    pagina(f"carro/{i}/", f"{nome} à venda em Araraquara | Ponte Car", desc, corpo, og_img=foto(c["image_link"], 1200), extra=extra)
+
+if SO:
+    alvo = [c for c in carros if c["id"] == SO]
+    if not alvo:
+        sys.exit(f"ERRO: carro {SO} não encontrado à venda na planilha.")
+    pagina_carro(alvo[0])
+    print("teste gerado:", SO)
+    sys.exit(0)
+
+if not carros:
+    sys.exit("ERRO: nenhum carro válido na planilha. Nada foi apagado.")
+
+for c in carros:
+    pagina_carro(c)
+ok = {c["id"] for c in carros}
+os.makedirs("carro", exist_ok=True)
 for d in os.listdir("carro"):
     if d not in ok and os.path.isdir(f"carro/{d}"):
         shutil.rmtree(f"carro/{d}")
-print("carros:", sorted(ok))
+
+LANDS = [("carros-usados-araraquara/", "Carros usados à venda em Araraquara", lambda c: True,
+          "Carros seminovos e usados à venda em Araraquara e região, selecionados por Abner Franco. Veja fotos, preços e fale direto pelo WhatsApp."),
+         ("carros-ate-50-mil/", "Carros até R$ 50 mil em Araraquara", lambda c: c["valor"] <= 50000,
+          "Carros usados até R$ 50 mil à venda em Araraquara. Opções selecionadas, com fotos e atendimento direto pelo WhatsApp."),
+         ("carros-automaticos/", "Carros automáticos à venda em Araraquara", lambda c: auto(c.get("cambio")),
+          "Carros automáticos usados à venda em Araraquara: conforto no trânsito. Veja fotos, preços e fale direto pelo WhatsApp.")]
+for cam, tit, f, desc in LANDS:
+    lista = sorted(filter(f, carros), key=lambda c: c["valor"])
+    corpo = f'<main class="in"><h1>{tit}</h1><p>{desc}</p><p>{len(lista)} carro(s) disponível(is) agora.</p><div class="cars">{"".join(map(card, lista))}</div><p><a class="btn" href="{E(wa("Não achei o carro que procuro no site. Procuro: "))}">Não achou? Me diga qual carro procura</a></p></main>'
+    pagina(cam, f"{tit} | Ponte Car", desc, corpo)
+
+hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+urls = ["", *[l[0] for l in LANDS], *[f"carro/{c['id']}/" for c in carros]]
+open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                               + "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{hoje}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+json.dump({"carros": sorted(ok), "sem_foto": [c["id"] for c in carros if not c["fotos"]], "problemas": problemas},
+          open("status.json", "w"), ensure_ascii=False, indent=1)
+print("carros:", len(ok), "| problemas:", problemas)
