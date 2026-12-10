@@ -65,6 +65,9 @@ footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}foote
 .lb .gs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.lb .gs>div{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center}.lb img{max-width:100%;max-height:100%;object-fit:contain}
 .lb .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font-weight:700}.lb button{width:48px;height:48px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:24px;cursor:pointer}
 .gal img{cursor:zoom-in}
+.ped{margin-top:24px}.pf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}.pf label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}.pf input{min-height:46px;font:500 16px Inter,system-ui,sans-serif;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sim{margin-top:28px}.sim h2{font-size:24px}.fin{margin-top:10px}
+@media(max-width:600px){.pf{grid-template-columns:minmax(0,1fr)}}
 .back{color:inherit;font-weight:700;display:inline-block;margin-bottom:14px}.desc{white-space:pre-line}
 @media(max-width:800px){.dg{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
@@ -89,7 +92,7 @@ footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}foote
 <section class="band"><div class="in two">
 <div class="box"><span class="tag">Quero comprar</span><h2>Não achou o carro que procura?</h2>
 <p>Me diga o modelo e quanto quer investir. Eu procuro para você.</p>
-<a class="btn" data-msg="Olá, Abner! Quero comprar um carro. Procuro: ">Pedir um carro no WhatsApp</a></div>
+<a class="btn" href="#pedido">Me dizer qual carro procuro</a></div>
 <div class="box sell" id="vender"><span class="tag">Venda Turbo</span><h2>Venda seu carro rápido, pela melhor proposta</h2>
 <ol><li>Você me manda as fotos e os dados do carro.</li><li>Eu apresento seu carro a vários lojistas parceiros, que disputam a compra.</li><li>Você recebe as propostas e escolhe a melhor.</li></ol>
 <a class="btn" data-msg="Olá, Abner! Quero vender meu carro na Venda Turbo. Modelo/ano: ">Quero vender meu carro</a></div>
@@ -99,7 +102,10 @@ footer{background:var(--dp);color:#cfd8e2;text-align:center;font-size:15px}foote
 <h2>Carros disponíveis</h2><p>Toque no carro para ver todas as fotos e os detalhes.</p>
 <div id="busca" hidden><div class="fl"><input id="q" type="search" placeholder="Buscar modelo, ex.: Civic" aria-label="Buscar modelo"><select id="fm" aria-label="Marca"><option value="">Todas as marcas</option></select><select id="fc" aria-label="Câmbio"><option value="">Manual ou automático</option><option value="m">Manual</option><option value="a">Automático</option></select><select id="fa" aria-label="Ano mínimo"><option value="">Qualquer ano</option></select><select id="fo" aria-label="Ordenar"><option value="">Mais recentes</option><option value="pa">Menor preço</option><option value="pd">Maior preço</option><option value="ad">Ano mais novo</option><option value="aa">Ano mais antigo</option></select></div><div class="fs"><span id="cnt"></span><div class="vw" role="group" aria-label="Visualização"><button id="v1" type="button" aria-pressed="true">Lista</button><button id="v3" type="button" aria-pressed="false">Grade</button></div><button id="lp" type="button">Limpar filtros</button></div></div>
 <div class="cars" id="cars"></div>
-<p class="note" id="nada" hidden>Nenhum carro com esses filtros. <a href="#" data-msg="Olá, Abner! Procuro um carro que não achei no site: ">Me conte o que você procura no WhatsApp</a> que eu busco para você.</p>
+<p class="note" id="nada" hidden>Nenhum carro com esses filtros. <a href="#pedido">Me diga qual carro você procura</a> que eu busco para você.</p>
+<form class="box ped" id="pedido"><h3>Não achou o carro? Me diga qual procura</h3><p>Eu procuro entre carros selecionados e te envio o que faz sentido.</p>
+<div class="pf"><label>Modelo<input id="pm" required placeholder="Ex.: HB20 automático"></label><label>Ano a partir de<input id="pa" inputmode="numeric" placeholder="Ex.: 2018"></label><label>Até quanto (R$)<input id="pv" inputmode="numeric" placeholder="Ex.: 60.000"></label></div>
+<button class="btn" type="submit">Enviar no WhatsApp</button></form>
 <p class="note" id="vazio">Estou atualizando a vitrine. Me chame no WhatsApp e eu te mando as opções do momento.</p>
 </div></section>
 
@@ -131,24 +137,28 @@ function csv(t){const r=[];let row=[''],q=0;for(let i=0;i<t.length;i++){const c=
 const $=i=>document.getElementById(i),num=p=>Number(String(p).replace(/BRL/,'').replace(/[^\d.]/g,''))||0,yr=a=>parseInt(String(a).slice(0,4))||0,norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function opts(){const ms=[...new Set(carros.map(c=>c.brand).filter(Boolean))].sort(),ys=[...new Set(carros.map(c=>yr(c.ano)).filter(Boolean))].sort((x,y)=>y-x);
  $('fm').innerHTML='<option value="">Todas as marcas</option>'+ms.map(m=>`<option>${esc(m)}</option>`).join('');$('fa').innerHTML='<option value="">Qualquer ano</option>'+ys.map(y=>`<option value="${y}">${y} ou mais novo</option>`).join('')}
+const cardH=c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph">${img(c.fotos[0],c.title)}</div><div class="tx"><h3>${esc(c.title)}</h3><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${esc(preco(c.price))}</span><span class="btn">Ver fotos e detalhes</span></div></a>`;
 function vitrine(){$('vazio').hidden=carros.length>0;$('busca').hidden=carros.length<2;
  const cb=$('fc').value,q=norm($('q').value),m=$('fm').value,a=+$('fa').value||0,o=$('fo').value;
  let L=carros.filter(c=>(!q||norm(c.title+' '+c.brand).includes(q))&&(!m||c.brand==m)&&(!a||yr(c.ano)>=a)&&(!cb||(/manual/.test(norm(c.cambio))?'m':/auto|cvt|dct|tiptronic/.test(norm(c.cambio))?'a':'')==cb));
  if(o=='pa')L.sort((x,y)=>num(x.price)-num(y.price));if(o=='pd')L.sort((x,y)=>num(y.price)-num(x.price));if(o=='ad')L.sort((x,y)=>yr(y.ano)-yr(x.ano));if(o=='aa')L.sort((x,y)=>yr(x.ano)-yr(y.ano));
  $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;
- $('cars').innerHTML=L.map(c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph">${img(c.fotos[0],c.title)}</div><div class="tx"><h3>${esc(c.title)}</h3><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${esc(preco(c.price))}</span><span class="btn">Ver fotos e detalhes</span></div></a>`).join('')}
+ $('cars').innerHTML=L.map(cardH).join('')}
 for(const i of ['q','fm','fa','fo','fc'])$(i).addEventListener('input',vitrine);
 function vista(g){$('cars').classList.toggle('gr',g);$('v1').setAttribute('aria-pressed',!g);$('v3').setAttribute('aria-pressed',g);try{localStorage.setItem('pc-vista',g?'g':'l')}catch(e){}}
 $('v1').onclick=()=>vista(false);$('v3').onclick=()=>vista(true);try{if(localStorage.getItem('pc-vista')=='g')vista(true)}catch(e){}
 $('lp').onclick=()=>{$('q').value='';$('fm').value='';$('fa').value='';$('fo').value='';$('fc').value='';vitrine()};
 const det=document.getElementById('det'),home=document.getElementById('home');
+function pare(c){const p=num(c.price),o=carros.filter(x=>x.id!=c.id).sort((x,y)=>Math.abs(num(x.price)-p)-Math.abs(num(y.price)-p)).slice(0,3);
+ return o.length?`<div class="sim"><h2>Carros parecidos</h2><div class="cars gr">${o.map(cardH).join('')}</div></div>`:''}
 function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice(7):'';const c=carros.find(x=>x.id==id);
  det.hidden=!c;home.hidden=!!c;if(!c){document.title='Ponte Car Intermediações';return}
  const f=c.fotos.length?c.fotos:['','',''];
  det.innerHTML=`<div class="in"><a class="back" href="#carros">← Voltar aos carros</a><div class="dg"><div><div class="gal" id="gal">${f.map((u,i)=>`<div>${img(u,c.title+' foto '+(i+1))}</div>`).join('')}</div><div class="nav"><button id="pv" aria-label="Foto anterior">‹</button><button id="nx" aria-label="Próxima foto">›</button></div></div>
  <div><h1>${esc(c.title)}</h1><div class="pr" style="font-size:30px;font-weight:800">${esc(preco(c.price))}</div><div class="sp"><div><small>Ano</small>${esc(c.ano)}</div><div><small>Km</small>${esc(c.km)}</div><div><small>Câmbio</small>${esc(c.cambio)}</div><div><small>Local</small>Araraquara/SP</div></div>
  <p class="desc">${esc(c.description)}</p><a class="btn" href="${link('Olá, Abner! Tenho interesse no '+c.title+' '+c.ano+' (código '+c.id+') que vi no site.')}">Tenho interesse, chamar no WhatsApp</a>
- <div class="sh"><button class="btn o" id="shr" type="button">Compartilhar</button><a class="btn o" href="https://wa.me/?text=${encodeURIComponent(msg(c))}">Enviar no WhatsApp</a><span id="shm" aria-live="polite"></span></div></div></div></div>`;
+ <a class="btn o fin" href="${link('Olá, Abner! Quero simular o financiamento do '+c.title+' '+c.ano+' (código '+c.id+').')}">Simular financiamento</a>
+ <div class="sh"><button class="btn o" id="shr" type="button">Compartilhar</button><a class="btn o" href="https://wa.me/?text=${encodeURIComponent(msg(c))}">Enviar no WhatsApp</a><span id="shm" aria-live="polite"></span></div></div></div>${pare(c)}</div>`;
  $('shr').onclick=async()=>{const m=msg(c);try{if(navigator.share)await navigator.share({text:m});else{await navigator.clipboard.writeText(m);$('shm').textContent='Texto e link copiados'}}catch(e){}};
  document.title=c.title+' '+c.ano+' | Ponte Car';
  const g=document.getElementById('gal'),mv=d=>g.scrollBy({left:d*g.clientWidth,behavior:'smooth'});
@@ -165,5 +175,7 @@ addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key=='Escape')fechar();i
 addEventListener('hashchange',()=>{if(!lb.hidden)fechar()});
 addEventListener('hashchange',rota);vitrine();rota();
 if(PLANILHA)fetch(PLANILHA).then(r=>r.text()).then(t=>{carros=csv(t).filter(c=>c.availability!='out of stock'&&c.id).reverse().map(c=>({...c,km:/^\d+$/.test(c.km)?Number(c.km).toLocaleString('pt-BR')+' km':c.km,fotos:[c.image_link,...(c.additional_image_link||'').split(/[|,\s]+/)].map(drv).filter(Boolean)}));opts();vitrine();rota()}).catch(()=>{});
+$('pedido').onsubmit=e=>{e.preventDefault();const m=$('pm').value.trim(),a=$('pa').value.replace(/\D/g,''),v=$('pv').value.replace(/\D/g,'');
+ location.href=link('Olá, Abner! Procuro um *'+m+'*'+(a?', de '+a+' para cima':'')+(v?', até *R$ '+Number(v).toLocaleString('pt-BR')+'*':'')+'.')};
 for(const a of document.querySelectorAll('a[data-msg]'))a.href=link(a.dataset.msg);
 }</script></body></html>
