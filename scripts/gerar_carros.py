@@ -62,18 +62,18 @@ for n, r in enumerate(linhas, start=2):
         problemas.append({"linha": n, "id": r.get("id", ""), "carro": r.get("title", ""), "problema": f"linha não pôde ser lida ({e})"})
 
 CSS = """<link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0;background:#F6F4EF;color:#0E2A47;font:500 16px/1.55 Inter,system-ui,sans-serif}
+<style>*{box-sizing:border-box;min-width:0}img{max-width:100%}body{margin:0;background:#F6F4EF;color:#0E2A47;font:500 16px/1.55 Inter,system-ui,sans-serif}
 header{background:#081B30;color:#F6F4EF;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px)}header a{color:inherit;text-decoration:none;font-weight:800}.lg{display:flex;align-items:center;gap:10px}.lg img{border-radius:50%}
 .in{max-width:1100px;margin:0 auto;padding:24px max(5vw,16px)}h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;background:#F5A524;color:#081B30;font-weight:800;text-decoration:none;margin:4px 6px 4px 0}.btn.o{background:none;box-shadow:inset 0 0 0 2px #0E2A47}
 .gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px}.gal img{flex:0 0 100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;background:#0E2A47}
 .sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:14px 0}.sp div{background:#fff;border:1px solid #e4e0d6;border-radius:12px;padding:10px}.sp small{display:block;color:#5b6b7c}
-.pr{font-size:30px;font-weight:800}.desc{white-space:pre-line}.g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.pr{font-size:30px;font-weight:800}.desc{white-space:pre-line}.g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}.gal img{width:100%}
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.car{background:#fff;border:1px solid #e4e0d6;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none}.car img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#0E2A47}.car div{padding:12px}.car b{display:block}
 footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15px}footer a{color:#F5A524}
 .gw{position:relative}.gc{position:absolute;right:10px;bottom:10px;background:#000b;color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;pointer-events:none}.dica{text-align:center;color:#5b6b7c;font-size:14px;margin:6px 0 0}
 .zap{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:#081B30;color:#F6F4EF;box-shadow:0 -4px 16px #0004}.zap b{font-size:20px;white-space:nowrap}.zap .btn{background:#25D366;color:#fff;margin:0}body:has(.zap) footer{padding-bottom:110px}
-@media(max-width:760px){.g{grid-template-columns:1fr}}</style>"""
+@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}</style>"""
 TOPO = '<header><a class="lg" href="/"><img src="/apple-touch-icon.png" alt="" width="40" height="40">Ponte Car Intermediações</a><a class="btn" href="{w}">Fale pelo WhatsApp</a></header>'
 RODAPE = """<footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br>
 <a href="/">Início</a> · <a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-ate-50-mil/">Carros até R$ 50 mil</a> · <a href="/carros-automaticos/">Carros automáticos</a></footer>"""
