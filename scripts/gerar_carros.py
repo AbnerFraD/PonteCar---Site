@@ -103,8 +103,7 @@ def pagina_carro(c):
     outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:3]
     corpo = f"""<main class="in"><a href="/#carros">← Ver todos os carros</a><div class="g"><div class="gal">{fotos}</div><div>
 <h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div><div class="sp">{ficha}</div>
-<a class="btn" href="{E(wa(f"Tenho interesse no {nome} (código {i})."))}">Tenho interesse, chamar no WhatsApp</a>
-<a class="btn o" href="{E(wa(f"Quero simular o financiamento do {nome} (código {i})."))}">Simular financiamento</a></div></div>
+<a class="btn" href="{E(wa(f"Tenho interesse no {nome} (código {i})."))}">Tenho interesse, chamar no WhatsApp</a></div></div>
 <h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
 {"<h2>Carros parecidos</h2><div class='cars'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>"""
     desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
