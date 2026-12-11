@@ -19,7 +19,7 @@ jobs:
         env:
           SO_ID: ${{ github.event.inputs.so }}
       - run: |
-          git add -A carro carros-usados-araraquara carros-ate-50-mil carros-automaticos sitemap.xml status.json 2>/dev/null || git add -A carro
+          git add -A carro carros-usados-araraquara carros-automaticos sitemap.xml status.json 2>/dev/null || git add -A carro
           if git diff --cached --quiet; then echo "sem mudanças"; exit 0; fi
           git -c user.name="ponte-car-bot" -c user.email="actions@users.noreply.github.com" commit -m "Atualiza páginas dos carros"
           git push
