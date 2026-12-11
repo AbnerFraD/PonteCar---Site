@@ -169,7 +169,7 @@ function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice
  det.innerHTML=`<div class="in"><a class="back" href="#carros">← Voltar aos carros</a><div class="dg"><div><div class="gw"><div class="gal" id="gal">${f.map((u,i)=>`<div>${img(tam(u,1000),c.title+' foto '+(i+1))}</div>`).join('')}</div>${c.fotos.length>1?`<span class="gc" id="gc">1 de ${c.fotos.length}</span>`:''}</div><div class="nav"><button id="pv" aria-label="Foto anterior">‹</button><button id="nx" aria-label="Próxima foto">›</button></div>${c.fotos.length>1?'<p class="dica">Arraste para o lado ou toque na foto para ampliar</p>':''}</div>
  <div><h1>${esc(c.title)}</h1><div class="pr" style="font-size:30px;font-weight:800">${esc(preco(c.price))}</div><div class="sp"><div><small>Ano</small>${esc(c.ano)}</div><div><small>Km</small>${esc(c.km)}</div><div><small>Câmbio</small>${esc(c.cambio)}</div><div><small>Local</small>Araraquara/SP</div></div>
  <p class="desc">${esc(c.description)}</p><a class="btn" href="${interesse(c)}">Tenho interesse, chamar no WhatsApp</a>
- <div class="sh"><a class="btn o" id="shr" href="https://wa.me/?text=${encodeURIComponent(msg(c))}">Mandar para um amigo</a><span id="shm" aria-live="polite"></span></div></div></div>${pare(c)}</div>`;
+ <div class="sh"><a class="btn o" id="shr" href="https://wa.me/?text=${encodeURIComponent(msg(c))}">Compartilhar</a><span id="shm" aria-live="polite"></span></div></div></div>${pare(c)}</div>`;
  $('shr').onclick=e=>{if(!navigator.share)return;e.preventDefault();navigator.share({text:msg(c)}).catch(()=>{})};
  const zl=interesse(c);$('zap').hidden=false;$('zapp').textContent=preco(c.price);$('zapb').href=zl;
  document.title=c.title+' '+c.ano+' | Ponte Car';
