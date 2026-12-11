@@ -20,9 +20,42 @@ except Exception as e:
 if not linhas or "id" not in linhas[0]:
     sys.exit("ERRO: planilha vazia ou sem a coluna id. Nada foi apagado.")
 
-def foto(u, w=1600):
+FOTOS = "fotos"  # cópia leve das fotos do Drive, servida pelo próprio site
+TAMS = (600, 1200)
+
+def fid(u):
     m = re.search(r"drive\.google\.com/.*?(?:[?&]id=|/d/)([\w-]{20,})", u or "")
-    return f"https://lh3.googleusercontent.com/d/{m.group(1)}=w{w}" if m else (u or "").strip()
+    return m.group(1) if m else ""
+
+def local(i, w):
+    return f"{FOTOS}/{i}-{600 if w <= 600 else 1200}.jpg"
+
+def foto(u, w=1600):
+    i = fid(u)
+    if i and os.path.exists(local(i, w)):
+        return f"{SITE}/{local(i, w)}"
+    return f"https://lh3.googleusercontent.com/d/{i}=w{w}" if i else (u or "").strip()
+
+def baixar(ids):
+    """Baixa do Drive só as fotos que ainda não estão no site. Se falhar, a página usa o link do Drive."""
+    from concurrent.futures import ThreadPoolExecutor
+    os.makedirs(FOTOS, exist_ok=True)
+    def um(job):
+        i, w = job
+        p = local(i, w)
+        if os.path.exists(p):
+            return
+        try:
+            req = urllib.request.Request(f"https://lh3.googleusercontent.com/d/{i}=w{w}", headers={"User-Agent": "Mozilla/5.0"})
+            b = urllib.request.urlopen(req, timeout=60).read()
+            if len(b) > 2000 and b[:3] in (b"\xff\xd8\xff", b"\x89PN", b"RIF"):
+                open(p, "wb").write(b)
+            else:
+                print("foto inválida:", i, w)
+        except Exception as e:
+            print("não baixou a foto", i, w, e)
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(um, [(i, w) for i in ids for w in TAMS]))
 
 def numero(v):
     v = (v or "").strip()
@@ -53,7 +86,7 @@ for n, r in enumerate(linhas, start=2):
             problemas.append({"linha": n, "id": i, "carro": r.get("title", ""), "problema": ", ".join(dict.fromkeys(falta))})
             continue
         r["valor"] = numero(r["price"])
-        r["fotos"] = [foto(u) for u in [r["image_link"], *re.split(r"[|,\s]+", r.get("additional_image_link", ""))] if u.strip()]
+        r["raw"] = [u for u in [r["image_link"], *re.split(r"[|,\s]+", r.get("additional_image_link", ""))] if u.strip()]
         r["nome"] = f"{r['title']} {r.get('ano', '')}".strip()
         km = numero(r.get("km"))
         r["kmtxt"] = f"{km:,} km".replace(",", ".") if km else r.get("km", "")
@@ -95,7 +128,7 @@ def pagina_carro(c):
     i, nome = c["id"], c["nome"]
     ld = {"@context": "https://schema.org", "@type": "Car", "name": nome, "brand": {"@type": "Brand", "name": c.get("brand", "")},
           "vehicleModelDate": c.get("ano", "")[:4], "vehicleTransmission": c.get("cambio", ""), "itemCondition": "https://schema.org/UsedCondition",
-          "image": c["fotos"][:10], "url": f"{SITE}/carro/{i}/", "description": " ".join(c.get("description", "").split())[:500],
+          "image": c["fotos"][:10], "url": f"{SITE}/carro/{i}/", "description": " ".join(c.get("description", "").split())[:1500],
           "offers": {"@type": "Offer", "price": c["valor"], "priceCurrency": "BRL", "availability": "https://schema.org/InStock", "url": f"{SITE}/carro/{i}/"}}
     if numero(c.get("km")):
         ld["mileageFromOdometer"] = {"@type": "QuantitativeValue", "value": numero(c.get("km")), "unitCode": "KMT"}
@@ -115,10 +148,16 @@ def pagina_carro(c):
     desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
     pagina(f"carro/{i}/", f"{nome} à venda em Araraquara | Ponte Car", desc, corpo, og_img=foto(c["image_link"], 1200), extra=extra)
 
+def preparar(lista):
+    baixar(sorted({fid(u) for c in lista for u in c["raw"] if fid(u)}))
+    for c in lista:
+        c["fotos"] = [foto(u, 1200) for u in c["raw"]]
+
 if SO:
     alvo = [c for c in carros if c["id"] == SO]
     if not alvo:
         sys.exit(f"ERRO: carro {SO} não encontrado à venda na planilha.")
+    preparar(alvo)
     pagina_carro(alvo[0])
     print("teste gerado:", SO)
     sys.exit(0)
@@ -126,8 +165,21 @@ if SO:
 if not carros:
     sys.exit("ERRO: nenhum carro válido na planilha. Nada foi apagado.")
 
+preparar(carros)
 for c in carros:
     pagina_carro(c)
+# apaga as fotos de carros que saíram da planilha, para o site não crescer
+usadas = {local(fid(u), w) for c in carros for u in c["raw"] if fid(u) for w in TAMS}
+for nome_arq in os.listdir(FOTOS):
+    if f"{FOTOS}/{nome_arq}" not in usadas:
+        os.remove(f"{FOTOS}/{nome_arq}")
+# cópia dos carros para a vitrine não depender da planilha a cada visita
+def base(u):
+    i = fid(u)
+    return f"/{FOTOS}/{i}" if i and all(os.path.exists(local(i, w)) for w in TAMS) else foto(u, 1600)
+json.dump([{"id": c["id"], "title": c["title"], "brand": c.get("brand", ""), "description": c.get("description", ""), "ano": c.get("ano", ""),
+            "km": c.get("km", ""), "cambio": c.get("cambio", ""), "price": c["price"], "fotos": [base(u) for u in c["raw"]]} for c in reversed(carros)],
+          open("carros.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 ok = {c["id"] for c in carros}
 os.makedirs("carro", exist_ok=True)
 for d in os.listdir("carro"):
