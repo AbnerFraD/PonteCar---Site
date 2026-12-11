@@ -107,7 +107,7 @@ def pagina_carro(c):
     corpo = f"""<main class="in"><a href="/#carros">← Ver todos os carros</a><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
 <h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div><div class="sp">{ficha}</div>
 <a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a>
-<a class="btn o sm" id="shr" href="https://wa.me/?text={E(urllib.request.quote(amigo))}">Mandar para um amigo</a></div></div>
+<a class="btn o sm" id="shr" href="https://wa.me/?text={E(urllib.request.quote(amigo))}">Compartilhar</a></div></div>
 <h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
 {"<h2>Carros parecidos</h2><div class='cars'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>
 <div class="zap"><b>{reais(c["valor"])}</b><a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Chamar no WhatsApp</a></div>
