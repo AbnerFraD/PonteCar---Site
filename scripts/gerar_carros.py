@@ -88,7 +88,7 @@ for n, r in enumerate(linhas, start=2):
         r["valor"] = numero(r["price"])
         r["raw"] = [u for u in [r["image_link"], *re.split(r"[|,\s]+", r.get("additional_image_link", ""))] if u.strip()]
         fab, mod = r.get("ano", "").strip(), r.get("ano_modelo", "").strip()
-        if mod and mod != fab:
+        if mod and "/" not in fab:
             r["ano"] = f"{fab}/{mod}" if fab else mod
         r["nome"] = f"{r['title']} {r.get('ano', '')}".strip()
         km = numero(r.get("km"))
@@ -137,7 +137,7 @@ def pagina_carro(c):
         ld["mileageFromOdometer"] = {"@type": "QuantitativeValue", "value": numero(c.get("km")), "unitCode": "KMT"}
     extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     fotos = "".join(f'<img referrerpolicy="no-referrer" src="{E(re.sub(r"=w1600$", "=w1000", u))}" alt="{E(nome)} foto {k+1}"{" loading=lazy" if k else ""}>' for k, u in enumerate(c["fotos"]))
-    ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
+    ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano/Modelo", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
     outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:4]
     amigo = f"🚗 *{nome}*\n💰 *{reais(c['valor'])}*\n\nVeja fotos e detalhes:\n{SITE}/carro/{i}/"
     corpo = f"""<main class="in"><div class="topo"><a class="pil" href="/#carros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Ver todos os carros</a><div class="vend"><a href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener" aria-label="Instagram do Abner Franco"><img src="/abner.jpg" width="44" height="44" alt="Abner Franco"></a><div><b>Abner Franco</b> <span>· seu intermediador</span><br><a class="vig" href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener"><i style="font-style:normal">Seguir no </i>Instagram</a></div></div></div><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
