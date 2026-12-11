@@ -87,6 +87,9 @@ for n, r in enumerate(linhas, start=2):
             continue
         r["valor"] = numero(r["price"])
         r["raw"] = [u for u in [r["image_link"], *re.split(r"[|,\s]+", r.get("additional_image_link", ""))] if u.strip()]
+        fab, mod = r.get("ano", "").strip(), r.get("ano_modelo", "").strip()
+        if mod and mod != fab:
+            r["ano"] = f"{fab}/{mod}" if fab else mod
         r["nome"] = f"{r['title']} {r.get('ano', '')}".strip()
         km = numero(r.get("km"))
         r["kmtxt"] = f"{km:,} km".replace(",", ".") if km else r.get("km", "")
@@ -127,7 +130,7 @@ def card(c):
 def pagina_carro(c):
     i, nome = c["id"], c["nome"]
     ld = {"@context": "https://schema.org", "@type": "Car", "name": nome, "brand": {"@type": "Brand", "name": c.get("brand", "")},
-          "vehicleModelDate": c.get("ano", "")[:4], "vehicleTransmission": c.get("cambio", ""), "itemCondition": "https://schema.org/UsedCondition",
+          "vehicleModelDate": (re.findall(r"\d{4}", c.get("ano", "")) or [""])[-1], "vehicleTransmission": c.get("cambio", ""), "itemCondition": "https://schema.org/UsedCondition",
           "image": c["fotos"][:10], "url": f"{SITE}/carro/{i}/", "description": " ".join(c.get("description", "").split())[:1500],
           "offers": {"@type": "Offer", "price": c["valor"], "priceCurrency": "BRL", "availability": "https://schema.org/InStock", "url": f"{SITE}/carro/{i}/"}}
     if numero(c.get("km")):
