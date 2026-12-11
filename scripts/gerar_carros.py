@@ -76,7 +76,7 @@ footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15p
 @media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}</style>"""
 TOPO = '<header><a class="lg" href="/"><img src="/apple-touch-icon.png" alt="" width="40" height="40">Ponte Car Intermediações</a><a class="btn" href="{w}">Fale pelo WhatsApp</a></header>'
 RODAPE = """<footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br>
-<a href="/">Início</a> · <a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a></footer>"""
+<a href="/">Início</a> · <a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a><br><small><a href="/repasse/">Compra carros para revender? Entre na Lista de Repasse</a></small></footer>"""
 
 def pagina(caminho, titulo, desc, corpo, og_img=f"{SITE}/og.jpg", extra=""):
     url = f"{SITE}/{caminho}"
