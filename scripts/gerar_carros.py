@@ -61,7 +61,7 @@ for n, r in enumerate(linhas, start=2):
     except Exception as e:
         problemas.append({"linha": n, "id": r.get("id", ""), "carro": r.get("title", ""), "problema": f"linha não pôde ser lida ({e})"})
 
-CSS = """<link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+CSS = """<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box;min-width:0}img{max-width:100%}body{margin:0;background:#F6F4EF;color:#0E2A47;font:500 16px/1.55 Inter,system-ui,sans-serif}
 header{background:#081B30;color:#F6F4EF;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px)}header a{color:inherit;text-decoration:none;font-weight:800}.lg{display:flex;align-items:center;gap:10px}.lg img{border-radius:50%}
 .in{max-width:1100px;margin:0 auto;padding:24px max(5vw,16px)}h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 10px}
