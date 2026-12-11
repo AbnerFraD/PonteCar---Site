@@ -65,7 +65,7 @@ CSS = """<link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https
 <style>*{box-sizing:border-box;min-width:0}img{max-width:100%}body{margin:0;background:#F6F4EF;color:#0E2A47;font:500 16px/1.55 Inter,system-ui,sans-serif}
 header{background:#081B30;color:#F6F4EF;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px)}header a{color:inherit;text-decoration:none;font-weight:800}.lg{display:flex;align-items:center;gap:10px}.lg img{border-radius:50%}
 .in{max-width:1100px;margin:0 auto;padding:24px max(5vw,16px)}h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;background:#F5A524;color:#081B30;font-weight:800;text-decoration:none;margin:4px 6px 4px 0}.btn.o{background:none;box-shadow:inset 0 0 0 2px #0E2A47}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;background:#F5A524;color:#081B30;font-weight:800;text-decoration:none;margin:4px 6px 4px 0}.btn.o{background:none;box-shadow:inset 0 0 0 2px #0E2A47}.btn.sm{min-height:40px;font-size:14px;padding:0 16px}
 .gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px}.gal img{flex:0 0 100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;background:#0E2A47}
 .sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:14px 0}.sp div{background:#fff;border:1px solid #e4e0d6;border-radius:12px;padding:10px}.sp small{display:block;color:#5b6b7c}
 .pr{font-size:30px;font-weight:800}.desc{white-space:pre-line}.g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}.gal img{width:100%}
@@ -103,13 +103,15 @@ def pagina_carro(c):
     fotos = "".join(f'<img referrerpolicy="no-referrer" src="{E(re.sub(r"=w1600$", "=w1000", u))}" alt="{E(nome)} foto {k+1}"{" loading=lazy" if k else ""}>' for k, u in enumerate(c["fotos"]))
     ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
     outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:4]
+    amigo = f"🚗 *{nome}*\n💰 *{reais(c['valor'])}*\n\nVeja fotos e detalhes:\n{SITE}/carro/{i}/"
     corpo = f"""<main class="in"><a href="/#carros">← Ver todos os carros</a><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
 <h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div><div class="sp">{ficha}</div>
-<a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a></div></div>
+<a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a>
+<a class="btn o sm" id="shr" href="https://wa.me/?text={E(urllib.request.quote(amigo))}">Mandar para um amigo</a></div></div>
 <h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
 {"<h2>Carros parecidos</h2><div class='cars'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>
 <div class="zap"><b>{reais(c["valor"])}</b><a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Chamar no WhatsApp</a></div>
-<script>const g=document.getElementById("gal"),n=document.getElementById("gc");if(n)g.onscroll=()=>n.textContent=Math.round(g.scrollLeft/(g.clientWidth||1))+1+" de "+g.children.length;</script>"""
+<script>const s=document.getElementById("shr");s.onclick=e=>{{if(!navigator.share)return;e.preventDefault();navigator.share({{text:decodeURIComponent(s.href.split("text=")[1])}}).catch(()=>{{}})}};const g=document.getElementById("gal"),n=document.getElementById("gc");if(n)g.onscroll=()=>n.textContent=Math.round(g.scrollLeft/(g.clientWidth||1))+1+" de "+g.children.length;</script>"""
     desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
     pagina(f"carro/{i}/", f"{nome} à venda em Araraquara | Ponte Car", desc, corpo, og_img=foto(c["image_link"], 1200), extra=extra)
 
