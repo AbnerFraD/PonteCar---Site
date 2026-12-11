@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lista de Repasse | Ponte Car</title><meta name="description" content="Oportunidades de negócio para quem compra e revende carros em Araraquara e região. Entre na Lista de Repasse da Ponte Car.">
+<link rel="canonical" href="https://pontecar.com.br/repasse/"><link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;min-width:0}body{margin:0;background:#F6F4EF;color:#0E2A47;font:500 16px/1.55 Inter,system-ui,sans-serif}
+header{background:#081B30;color:#F6F4EF;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px)}header a{color:inherit;text-decoration:none;font-weight:800}.lg{display:flex;align-items:center;gap:10px}.lg img{border-radius:50%}
+.in{max-width:640px;margin:0 auto;padding:24px max(5vw,16px) 40px}h1{font-size:clamp(28px,5vw,38px);line-height:1.1;margin:0 0 8px}.sub{color:#5b6b7c;font-size:18px;margin:0 0 18px}
+.pil{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;margin-bottom:18px;border-radius:999px;border:1.5px solid #e4e0d6;background:#fff;color:#0E2A47;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 1px 3px #0001}
+.aviso{background:#FFF4DC;border:1.5px solid #F5A524;border-radius:14px;padding:14px 16px;margin:0 0 20px;font-size:15px}
+form{background:#fff;border:1px solid #e4e0d6;border-radius:18px;padding:20px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}label small{font-weight:500;color:#5b6b7c}
+input,select{min-height:48px;font:500 16px Inter,system-ui,sans-serif;padding:0 12px;border-radius:12px;border:1px solid #d9d4c8;background:#F6F4EF;color:#0E2A47;width:100%}
+input:focus-visible,select:focus-visible{outline:3px solid #F5A524;outline-offset:1px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500}.ck input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none;accent-color:#0E2A47}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:#25D366;color:#fff;font:800 17px Inter,system-ui,sans-serif;cursor:pointer;width:100%}
+.salve{text-align:center;color:#5b6b7c;font-size:15px;margin:14px 0 0}.salve b{color:#0E2A47}
+footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15px}footer a{color:#F5A524}</style></head><body>
+<header><a class="lg" href="/"><img src="/apple-touch-icon.png" alt="" width="40" height="40">Ponte Car Intermediações</a></header>
+<main class="in">
+<a class="pil" href="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar ao site</a>
+<h1>Lista de Repasse Ponte Car</h1>
+<p class="sub">Oportunidades de negócio para quem compra e revende carros.</p>
+<p class="aviso">⚠ <b>Importante:</b> os carros de repasse são vendidos no estado em que estão, sem garantia. Podem precisar de manutenção, e cabe ao comprador avaliar o carro antes de fechar. Esta lista é para quem conhece e aceita os riscos de compra e revenda.</p>
+<form id="f">
+<label>Nome<input id="n" required autocomplete="name"></label>
+<label>WhatsApp<input id="w" required inputmode="tel" autocomplete="tel" placeholder="(16) 99999-9999"></label>
+<label>Você é<select id="p" required><option value="">Escolha</option><option>Lojista ou garagista</option><option>Revendedor (compra e vende sempre)</option><option>Investidor</option><option>Primeira vez</option></select></label>
+<label>Quanto pretende investir por carro<select id="v" required><option value="">Escolha</option><option>Até R$ 30 mil</option><option>R$ 30 a 60 mil</option><option>R$ 60 a 100 mil</option><option>Acima de R$ 100 mil</option></select></label>
+<label>Pagamento<select id="g" required><option value="">Escolha</option><option>À vista</option><option>Financiado</option><option>Depende do carro</option></select></label>
+<label>Que carro te interessa <small>(opcional)</small><input id="c" placeholder="Ex.: populares, SUVs, picapes"></label>
+<label>Cidade<input id="d" required autocomplete="address-level2" placeholder="Ex.: Araraquara"></label>
+<label class="ck"><input type="checkbox" id="ok" required>Entendo que os carros de repasse não têm garantia e podem precisar de manutenção.</label>
+<button class="btn" type="submit">Quero entrar na lista</button>
+</form>
+<p class="salve">Salve meu número <b>(16) 99617-7428</b> para receber a lista de transmissão.</p>
+</main>
+<footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br><a href="/">Início</a></footer>
+<script>
+const $=i=>document.getElementById(i);
+$('f').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim();
+ const m='Olá, Abner! Vim pelo site da Ponte Car.\n\nQuero entrar na *Lista de Repasse*.\n👤 *Nome:* '+t('n')+'\n🏷 *Perfil:* '+t('p')+'\n💰 *Investimento:* '+t('v')+'\n💳 *Pagamento:* '+t('g')+(t('c')?'\n🚗 *Interesse:* '+t('c'):'')+'\n📍 *Cidade:* '+t('d');
+ location.href='https://wa.me/5516996177428?text='+encodeURIComponent(m)};
+</script></body></html>
