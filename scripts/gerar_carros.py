@@ -148,7 +148,7 @@ def pagina_carro(c):
 <h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
 {"<h2>Carros parecidos</h2><div class='cars'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>
 <div class="zap"><b>{reais(c["valor"])}</b><a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Chamar no WhatsApp</a></div>
-<script>if(matchMedia("(min-width:900px)").matches&&!location.hash)scrollTo(0,document.querySelector(".topo").getBoundingClientRect().top+scrollY-12);const s=document.getElementById("shr");s.onclick=e=>{{if(!navigator.share)return;e.preventDefault();navigator.share({{text:decodeURIComponent(s.href.split("text=")[1])}}).catch(()=>{{}})}};const g=document.getElementById("gal"),n=document.getElementById("gc");if(n)g.onscroll=()=>n.textContent=Math.round(g.scrollLeft/(g.clientWidth||1))+1+" de "+g.children.length;</script>"""
+<script src="/sh.js"></script><script>if(matchMedia("(min-width:900px)").matches&&!location.hash)scrollTo(0,document.querySelector(".topo").getBoundingClientRect().top+scrollY-12);const s=document.getElementById("shr");s.onclick=e=>{{e.preventDefault();shAbrir(decodeURIComponent(s.href.split("text=")[1]),location.href.split("#")[0])}};const g=document.getElementById("gal"),n=document.getElementById("gc");if(n)g.onscroll=()=>n.textContent=Math.round(g.scrollLeft/(g.clientWidth||1))+1+" de "+g.children.length;</script>"""
     desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
     pagina(f"carro/{i}/", f"{nome} à venda em Araraquara | Ponte Car", desc, corpo, og_img=foto(c["image_link"], 1200), extra=extra)
 
