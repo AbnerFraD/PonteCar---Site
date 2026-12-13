@@ -133,6 +133,7 @@ body.nd .fab{display:none}body.nd footer{padding-bottom:110px}
 <div class="zap" id="zap" hidden><b id="zapp"></b><a class="btn" id="zapb">Chamar no WhatsApp</a></div>
 <footer class="band">Ponte Car Intermediações · Araraquara/SP · WhatsApp (16) 99617-7428 · <a href="https://www.instagram.com/abner__franco/">Instagram</a><br><a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a></footer>
 <a class="fab" aria-label="Falar no WhatsApp" data-msg="Olá, Abner! Vi o site da Ponte Car."><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg></a>
+<script src="/sh.js"></script>
 <script>{
 const WA='5516996177428';
 // Fonte dos carros: link CSV da planilha publicada (Arquivo > Compartilhar > Publicar na Web > CSV).
@@ -177,15 +178,15 @@ function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice
  <div><h1>${esc(c.title)}</h1><div class="pr" style="font-size:30px;font-weight:800">${esc(preco(c.price))}</div><div class="sp"><div><small>Ano/Modelo</small>${esc(c.ano)}</div><div><small>Km</small>${esc(c.km)}</div><div><small>Câmbio</small>${esc(c.cambio)}</div><div><small>Local</small>Araraquara/SP</div></div>
  <p class="desc">${esc(c.description)}</p><a class="btn" href="${interesse(c)}">Tenho interesse, chamar no WhatsApp</a>
  <div class="sh"><a class="btn o" id="shr" href="https://wa.me/?text=${encodeURIComponent(msg(c))}">Compartilhar</a><span id="shm" aria-live="polite"></span></div></div></div>${pare(c)}</div>`;
- $('shr').onclick=e=>{if(!navigator.share)return;e.preventDefault();navigator.share({text:msg(c)}).catch(()=>{})};
+ $('shr').onclick=e=>{e.preventDefault();shAbrir(msg(c),location.origin+'/carro/'+encodeURIComponent(c.id)+'/')};
  const zl=interesse(c);$('zap').hidden=false;$('zapp').textContent=preco(c.price);$('zapb').href=zl;
  document.title=c.title+' '+c.ano+' | Ponte Car';
- const g=document.getElementById('gal'),mv=d=>{const n=g.children.length,w=g.clientWidth||1,k=Math.max(0,Math.min(n-1,Math.round(g.scrollLeft/w)+d));g.scrollTo({left:k*w,behavior:'smooth'});const e=$('gc');if(e)e.textContent=(k+1)+' de '+n};
+ const g=document.getElementById('gal'),mv=d=>{const n=g.children.length,w=g.clientWidth||1,k=((Math.round(g.scrollLeft/w)+d)%n+n)%n;g.scrollTo({left:k*w,behavior:'smooth'});const e=$('gc');if(e)e.textContent=(k+1)+' de '+n};
  document.getElementById('gpv').onclick=()=>mv(-1);document.getElementById('gnx').onclick=()=>mv(1);
  g.onclick=e=>{const im=e.target.closest('img');if(!im||!c.fotos.length)return;abrir(c.fotos.map(u=>tam(u,1600)),[...g.children].indexOf(im.parentElement))};
  const gc=$('gc');if(gc)g.onscroll=()=>{gc.textContent=(Math.round(g.scrollLeft/(g.clientWidth||1))+1)+' de '+c.fotos.length};
  g.tabIndex=0;g.onkeydown=e=>{if(e.key=='ArrowLeft')mv(-1);if(e.key=='ArrowRight')mv(1)};scrollTo(0,matchMedia('(min-width:900px)').matches?det.querySelector('.topo').getBoundingClientRect().top+scrollY-12:0)}
-const lb=$('lb'),lg=$('lbg'),lmv=d=>{const n=lg.children.length,w=lg.clientWidth||1,k=Math.max(0,Math.min(n-1,Math.round(lg.scrollLeft/w)+d));lg.scrollTo({left:k*w,behavior:'smooth'});$('lbn').textContent=(k+1)+' de '+n};
+const lb=$('lb'),lg=$('lbg'),lmv=d=>{const n=lg.children.length,w=lg.clientWidth||1,k=((Math.round(lg.scrollLeft/w)+d)%n+n)%n;lg.scrollTo({left:k*w,behavior:'smooth'});$('lbn').textContent=(k+1)+' de '+n};
 function abrir(fs,i){lg.innerHTML=fs.map((u,k)=>`<div><img alt="Foto ${k+1}" referrerpolicy="no-referrer" src="${esc(u)}"></div>`).join('');lb.hidden=false;document.body.style.overflow='hidden';
  requestAnimationFrame(()=>{lg.scrollLeft=i*lg.clientWidth;cnt()});$('lbx').focus()}
 function fechar(){lb.hidden=true;document.body.style.overflow='';lg.innerHTML=''}
