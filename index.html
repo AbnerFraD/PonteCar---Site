@@ -199,7 +199,7 @@ det.addEventListener('click',e=>{if(e.target.closest('.back')&&daLista){e.preven
 const prep=(L,fts)=>L.filter(c=>c.availability!='out of stock'&&c.id).map(c=>({...c,ano:(m=>m&&!/\//.test(c.ano||'')?(c.ano?c.ano+'/'+m:m):c.ano||'')((c.ano_modelo||'').trim()),km:/^\d+$/.test(c.km)?Number(c.km).toLocaleString('pt-BR')+' km':c.km,fotos:fts(c)}));
 const pronto=L=>{carregando=false;carros=L;opts();vitrine();rota();girar()};
 let rk=0,rt=0;function girar(){const R=$('rot');if(!carros.length||!matchMedia('(min-width:900px)').matches)return;const L=carros.slice(0,12);R.hidden=false;$('rdots').innerHTML=L.map(()=>'<i></i>').join('');
- const show=()=>{rk=(rk+L.length)%L.length;const c=L[rk];const im=$('rimg');im.style.opacity=0;setTimeout(()=>{im.src=tam(c.fotos[0]||'',1200);im.parentElement.style.setProperty('--bg','url("'+im.src+'")');im.alt=c.title;im.style.opacity=1},200);$('rnm').textContent=c.title;$('rmt').textContent=c.ano+' · '+c.km+' · '+c.cambio;$('rpr').textContent=preco(c.price);$('rlk').href='#carro-'+c.id;[...$('rdots').children].forEach((d,i)=>d.classList.toggle('on',i==rk))};
+ let rv=0;const show=()=>{rk=(rk+L.length)%L.length;const c=L[rk],v=++rv,u=tam(c.fotos[0]||'',1200),im=$('rimg'),pre=new Image();[...$('rdots').children].forEach((d,i)=>d.classList.toggle('on',i==rk));const troca=()=>{if(v!==rv)return;im.style.opacity=0;setTimeout(()=>{if(v!==rv)return;im.src=u;im.parentElement.style.setProperty('--bg','url("'+u+'")');im.alt=c.title;$('rnm').textContent=c.title;$('rmt').textContent=c.ano+' · '+c.km+' · '+c.cambio;$('rpr').textContent=preco(c.price);$('rlk').href='#carro-'+c.id;im.style.opacity=1},200)};pre.referrerPolicy='no-referrer';pre.onload=pre.onerror=troca;pre.src=u};
  const ir=k=>{rk=k;show();clearInterval(rt);rt=setInterval(()=>{if(!document.hidden&&!R.matches(':hover')){rk++;show()}},4000)};
  $('rpv').onclick=()=>ir(rk-1);$('rnx').onclick=()=>ir(rk+1);[...$('rdots').children].forEach((d,i)=>d.onclick=()=>ir(i));
  ir(0)}
@@ -210,12 +210,12 @@ $('pv').addEventListener('input',e=>{const d=dig(e.target.value).slice(0,9);e.ta
 for(const i of ['pa','pv'])$(i).addEventListener('input',e=>e.target.setCustomValidity(''));
 const fmt=e=>{const d=dig(e.target.value).slice(0,9);e.target.value=d?Number(d).toLocaleString('pt-BR'):''};$('vk').addEventListener('input',fmt);$('vv').addEventListener('input',fmt);
 $('vtf').onsubmit=e=>{e.preventDefault();const k=dig($('vk').value),v=dig($('vv').value);
- location.href=link('Olá, Abner!\n\nQuero vender meu carro na *Venda Turbo*.\n🚗 *'+$('vm').value.trim()+'*'+(k?'\n📍 '+Number(k).toLocaleString('pt-BR')+' km':'')+(v?'\n💰 Quero *R$ '+Number(v).toLocaleString('pt-BR')+'*':'')+'\n\nJá vou mandar as fotos.')};
+ zapAbrir(link('Olá, Abner!\n\nQuero vender meu carro na *Venda Turbo*.\n🚗 *'+$('vm').value.trim()+'*'+(k?'\n📍 '+Number(k).toLocaleString('pt-BR')+' km':'')+(v?'\n💰 Quero *R$ '+Number(v).toLocaleString('pt-BR')+'*':'')+'\n\nJá vou mandar as fotos.'))};
 $('pedido').onsubmit=e=>{e.preventDefault();const m=$('pm').value.trim(),a=dig($('pa').value);let v=+dig($('pv').value)||0;
  if(a&&(+a<1990||+a>ANO)){$('pa').setCustomValidity('Digite um ano entre 1990 e '+ANO+'.');$('pa').reportValidity();return}
  if(v&&v<1000)v*=1000;
  if(v&&v<5000){$('pv').setCustomValidity('Digite o valor completo, por exemplo 15.000.');$('pv').reportValidity();return}
- location.href=link('Olá, Abner!\n\nProcuro:\n🚗 *'+m+'*'+(a?'\n📅 A partir de '+a:'')+(v?'\n💰 Até *R$ '+v.toLocaleString('pt-BR')+'*':''))};
+ zapAbrir(link('Olá, Abner!\n\nProcuro:\n🚗 *'+m+'*'+(a?'\n📅 A partir de '+a:'')+(v?'\n💰 Até *R$ '+v.toLocaleString('pt-BR')+'*':'')))};
 $('hav').src=document.querySelector('.av').src;
 for(const a of document.querySelectorAll('a[data-msg]'))a.href=link(a.dataset.msg);
 }</script></body></html>

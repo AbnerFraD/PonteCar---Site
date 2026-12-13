@@ -38,9 +38,10 @@ footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15p
 <p class="salve">Salve meu número <b>(16) 99617-7428</b> para receber a lista de transmissão.</p>
 </main>
 <footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br><a href="/">Início</a></footer>
+<script src="/sh.js"></script>
 <script>
 const $=i=>document.getElementById(i);
 $('f').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim();
  const m='Olá, Abner! Vim pelo site da Ponte Car.\n\nQuero entrar na *Lista de Repasse*.\n👤 *Nome:* '+t('n')+'\n🏷 *Perfil:* '+t('p')+'\n💰 *Investimento:* '+t('v')+'\n💳 *Pagamento:* '+t('g')+(t('c')?'\n🚗 *Interesse:* '+t('c'):'')+'\n📍 *Cidade:* '+t('d');
- location.href='https://wa.me/5516996177428?text='+encodeURIComponent(m)};
+ zapAbrir('https://wa.me/5516996177428?text='+encodeURIComponent(m))};
 </script></body></html>
