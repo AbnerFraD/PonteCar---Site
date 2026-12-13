@@ -18,3 +18,8 @@ function shAbrir(t,u){
  m.querySelector('#shc').onclick=()=>{const ok=()=>o.textContent='Link copiado!';navigator.clipboard?navigator.clipboard.writeText(u).then(ok,()=>prompt('Copie o link:',u)):prompt('Copie o link:',u)};
  m.hidden=false;
 }
+
+// No computador, todo link do WhatsApp abre em nova aba e o site continua aberto.
+const zapPC=()=>!matchMedia('(pointer:coarse)').matches;
+function zapAbrir(u){if(zapPC())window.open(u,'_blank','noopener');else location.href=u}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="whatsapp.com/"]');if(a&&zapPC()){a.target='_blank';a.rel='noopener'}},true);
