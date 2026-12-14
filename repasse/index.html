@@ -15,7 +15,7 @@ input:focus-visible,select:focus-visible{outline:3px solid #F5A524;outline-offse
 .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500}.ck input{width:22px;min-height:22px;height:22px;margin-top:2px;flex:none;accent-color:#0E2A47}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:#25D366;color:#fff;font:800 17px Inter,system-ui,sans-serif;cursor:pointer;width:100%}
 .salve{text-align:center;color:#5b6b7c;font-size:15px;margin:14px 0 0}.salve b{color:#0E2A47}
-footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15px}footer a{color:#F5A524}</style></head><body>
+footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15px}footer a{color:#F5A524}.pronto{background:#EAF8EF;border:1.5px solid #25D366;border-radius:14px;padding:18px;text-align:center}.pronto b{font-size:19px}.pronto p{margin:8px 0 14px}</style></head><body>
 <header><a class="lg" href="/"><img src="/apple-touch-icon.png" alt="" width="40" height="40">Ponte Car Intermediações</a></header>
 <main class="in">
 <a class="pil" href="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar ao site</a>
@@ -33,15 +33,21 @@ footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15p
 <label>Cidade<input id="d" required autocomplete="address-level2" placeholder="Ex.: Araraquara"></label>
 <label class="ck"><input type="checkbox" id="ok" required>Entendo que os carros de repasse não têm garantia e podem precisar de manutenção.</label>
 <label class="ck"><input type="checkbox" id="ok2" required>Entendo que a lista não é para quem busca um carro mais barato para uso próprio, e sim para quem quer ganhar dinheiro comprando e revendendo carros, conhecendo os riscos do negócio.</label>
-<button class="btn" type="submit">Quero entrar na lista</button>
+<button class="btn" type="submit" id="env">Enviar e entrar na comunidade</button>
 </form>
-<p class="salve">Salve meu número <b>(16) 99617-7428</b> para receber a lista de transmissão.</p>
+<div id="pronto" class="pronto" hidden><b>Cadastro recebido! ✅</b><p>Agora é só entrar na comunidade de Repasse da Ponte Car no WhatsApp.</p><a class="btn" id="com" target="_blank" rel="noopener">Entrar na comunidade</a></div>
+
 </main>
 <footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br><a href="/">Início</a></footer>
 <script src="/sh.js"></script>
 <script>
+// Respostas vão para a planilha "Ponte Car – Repasse (respostas do site)" no Drive, pelo Apps Script.
+const SALVAR='';
+const COMUNIDADE='https://chat.whatsapp.com/EMURNeEx3VQIvmFw9RgWgT';
 const $=i=>document.getElementById(i);
-$('f').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim();
- const m='Olá, Abner! Vim pelo site da Ponte Car.\n\nQuero entrar na *Lista de Repasse*.\n👤 *Nome:* '+t('n')+'\n🏷 *Perfil:* '+t('p')+'\n💰 *Investimento:* '+t('v')+'\n💳 *Pagamento:* '+t('g')+(t('c')?'\n🚗 *Interesse:* '+t('c'):'')+'\n📍 *Cidade:* '+t('d');
- zapAbrir('https://wa.me/5516996177428?text='+encodeURIComponent(m))};
+$('f').onsubmit=async e=>{e.preventDefault();const t=i=>$(i).value.trim();
+ $('env').disabled=true;$('env').textContent='Enviando…';
+ const d=new URLSearchParams({nome:t('n'),whats:t('w'),perfil:t('p'),invest:t('v'),pag:t('g'),interesse:t('c'),cidade:t('d')});
+ if(SALVAR)try{await fetch(SALVAR,{method:'POST',mode:'no-cors',body:d})}catch(x){}
+ $('f').hidden=true;$('com').href=COMUNIDADE;$('pronto').hidden=false;$('pronto').scrollIntoView({behavior:'smooth',block:'center'})};
 </script></body></html>
