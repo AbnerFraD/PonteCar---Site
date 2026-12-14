@@ -109,7 +109,8 @@ header{background:#081B30;color:#F6F4EF;display:flex;justify-content:space-betwe
 footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15px}footer a{color:#F5A524}
 .gw{position:relative}.gc{position:absolute;right:10px;bottom:10px;background:#000b;color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;pointer-events:none}.dica{text-align:center;color:#5b6b7c;font-size:14px;margin:6px 0 0}
 .zap{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:#081B30;color:#F6F4EF;box-shadow:0 -4px 16px #0004}.zap b{font-size:20px;white-space:nowrap}.zap .btn{background:#25D366;color:#fff;margin:0}body:has(.zap) footer{padding-bottom:110px}
-@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}</style>"""
+@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}@media(max-width:899px){.sim .car:nth-child(n+5){display:none}}@media(min-width:900px){.cars.sim{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden}}
+</style>"""
 TOPO = '<header><a class="lg" href="/"><img src="/apple-touch-icon.png" alt="" width="40" height="40">Ponte Car Intermediações</a><a class="btn" href="{w}">Fale pelo WhatsApp</a></header>'
 RODAPE = """<footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br>
 <a href="/">Início</a> · <a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a><br><small><a href="/repasse/">Compra carros para revender? Entre na Lista de Repasse</a></small></footer>"""
@@ -138,7 +139,7 @@ def pagina_carro(c):
     extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     fotos = "".join(f'<div class="fw" style="--bg:url(\'{E(re.sub(r"=w1600$", "=w600", u))}\')"><img referrerpolicy="no-referrer" src="{E(re.sub(r"=w1600$", "=w1000", u))}" alt="{E(nome)} foto {k+1}"{" loading=lazy" if k else ""}></div>' for k, u in enumerate(c["fotos"]))
     ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano/Modelo", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
-    outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:4]
+    outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:8]
     amigo = f"🚗 *{nome}*\n💰 *{reais(c['valor'])}*\n\nVeja fotos e detalhes:\n{SITE}/carro/{i}/"
     corpo = f"""<main class="in"><div class="topo"><a class="pil" href="/#carros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Ver todos os carros</a><div class="vend"><a href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener" aria-label="Instagram do Abner Franco"><img src="/abner.jpg" width="44" height="44" alt="Abner Franco"></a><div><b>Abner Franco</b> <span>· seu intermediador</span><br><a class="vig" href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener"><i style="font-style:normal">Seguir no </i>Instagram</a></div></div></div><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
 <h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div><div class="sp">{ficha}</div>
@@ -146,7 +147,7 @@ def pagina_carro(c):
 <a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a>
 <a class="btn o sm" id="shr" href="https://wa.me/?text={E(urllib.request.quote(amigo))}">Compartilhar</a></div></div>
 <h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
-{"<h2>Carros parecidos</h2><div class='cars'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>
+{"<h2>Carros parecidos:</h2><div class='cars sim'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>
 <div class="zap"><b>{reais(c["valor"])}</b><a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Chamar no WhatsApp</a></div>
 <script src="/sh.js"></script><script>if(matchMedia("(min-width:900px)").matches&&!location.hash)scrollTo(0,document.querySelector(".topo").getBoundingClientRect().top+scrollY-12);const s=document.getElementById("shr");s.onclick=e=>{{e.preventDefault();shAbrir(decodeURIComponent(s.href.split("text=")[1]),location.href.split("#")[0])}};const g=document.getElementById("gal"),n=document.getElementById("gc");if(n)g.onscroll=()=>n.textContent=Math.round(g.scrollLeft/(g.clientWidth||1))+1+" de "+g.children.length;</script>"""
     desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
