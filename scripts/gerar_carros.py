@@ -90,9 +90,11 @@ for n, r in enumerate(linhas, start=2):
         fab, mod = r.get("ano", "").strip(), r.get("ano_modelo", "").strip()
         if mod and "/" not in fab:
             r["ano"] = f"{fab}/{mod}" if fab else mod
+        # Tira o ano do fim do título (ex. "EcoSport 2012"): o ano já vem da coluna ano
+        r["title"] = re.sub(r"\s+(19|20)\d\d(/(19|20)\d\d)?$", "", r["title"].strip())
         r["nome"] = f"{r['title']} {r.get('ano', '')}".strip()
         km = numero(r.get("km"))
-        r["kmtxt"] = f"{km:,} km".replace(",", ".") if km else r.get("km", "")
+        r["kmtxt"] = f"{km:,} km".replace(",", ".") if km else (r.get("km", "").strip() or "Km a confirmar")
         carros.append(r)
     except Exception as e:
         problemas.append({"linha": n, "id": r.get("id", ""), "carro": r.get("title", ""), "problema": f"linha não pôde ser lida ({e})"})
@@ -117,7 +119,7 @@ RODAPE = """<footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP 
 
 def pagina(caminho, titulo, desc, corpo, og_img=f"{SITE}/og.jpg", extra=""):
     url = f"{SITE}/{caminho}"
-    doc = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    doc = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no">
 <title>{E(titulo)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{E(og_img)}"><meta property="og:url" content="{url}">
 {extra}{CSS}</head><body>{TOPO.format(w=E(wa("Quero falar sobre um carro.")))}{corpo}{RODAPE}</body></html>
@@ -138,7 +140,7 @@ def pagina_carro(c):
         ld["mileageFromOdometer"] = {"@type": "QuantitativeValue", "value": numero(c.get("km")), "unitCode": "KMT"}
     extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     fotos = "".join(f'<div class="fw" style="--bg:url(\'{E(re.sub(r"=w1600$", "=w600", u))}\')"><img referrerpolicy="no-referrer" src="{E(re.sub(r"=w1600$", "=w1000", u))}" alt="{E(nome)} foto {k+1}"{" loading=lazy" if k else ""}></div>' for k, u in enumerate(c["fotos"]))
-    ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano/Modelo", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
+    ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano/Modelo", c.get("ano", "")), ("Km", c["kmtxt"].replace("Km a confirmar", "A confirmar")), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
     outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:8]
     amigo = f"🚗 *{nome}*\n💰 *{reais(c['valor'])}*\n\nVeja fotos e detalhes:\n{SITE}/carro/{i}/"
     corpo = f"""<main class="in"><div class="topo"><a class="pil" href="/#carros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Ver todos os carros</a><div class="vend"><a href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener" aria-label="Instagram do Abner Franco"><img src="/abner.jpg" width="44" height="44" alt="Abner Franco"></a><div><b>Abner Franco</b> <span>· seu intermediador</span><br><a class="vig" href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener"><i style="font-style:normal">Seguir no </i>Instagram</a></div></div></div><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
