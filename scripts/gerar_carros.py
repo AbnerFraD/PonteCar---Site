@@ -113,14 +113,14 @@ footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15p
 </style>"""
 TOPO = '<header><a class="lg" href="/"><img src="/apple-touch-icon.png" alt="" width="40" height="40">Ponte Car Intermediações</a><a class="btn" href="{w}">Fale pelo WhatsApp</a></header>'
 RODAPE = """<footer>Ponte Car Intermediações · Abner Franco · Araraquara/SP · WhatsApp (16) 99617-7428<br>
-<a href="/">Início</a> · <a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a><br><small><a href="/repasse/">Compra carros para revender? Entre na Lista de Repasse</a></small></footer>"""
+<a href="/">Início</a> · <a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a><br><small><a href="/repasse/">Compra carros para revender? Entre na Lista de Repasse</a> · <a href="/privacidade/">Privacidade e cookies</a></small></footer>"""
 
 def pagina(caminho, titulo, desc, corpo, og_img=f"{SITE}/og.jpg", extra=""):
     url = f"{SITE}/{caminho}"
     doc = f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(titulo)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:title" content="{E(titulo)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{E(og_img)}"><meta property="og:url" content="{url}">
-{extra}{CSS}</head><body>{TOPO.format(w=E(wa("Quero falar sobre um carro.")))}{corpo}{RODAPE}</body></html>
+{extra}{CSS}</head><body>{TOPO.format(w=E(wa("Quero falar sobre um carro.")))}{corpo}{RODAPE}<script src="/px.js"></script></body></html>
 """
     os.makedirs(caminho.rstrip("/") or ".", exist_ok=True)
     open(os.path.join(caminho, "index.html"), "w", encoding="utf-8").write(doc)
@@ -203,7 +203,7 @@ for cam, tit, f, desc in LANDS:
 hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 urls = ["", *[l[0] for l in LANDS], *[f"carro/{c['id']}/" for c in carros]]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                               + "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{hoje}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+                               + "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{hoje}</lastmod></url>\n" for u in urls + ["privacidade/"]) + "</urlset>\n")
 json.dump({"carros": sorted(ok), "sem_foto": [c["id"] for c in carros if not c["fotos"]], "problemas": problemas},
           open("status.json", "w"), ensure_ascii=False, indent=1)
 print("carros:", len(ok), "| problemas:", problemas)
