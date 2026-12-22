@@ -1,24 +1,35 @@
-// Medição do site (Pixel da Meta) e aviso de cookies. Vale para todas as páginas.
-// Nada é carregado nem enviado antes de a pessoa tocar em "Aceitar". PIXEL vazio = tudo desligado, sem aviso.
+// Medição do site (Microsoft Clarity e Pixel da Meta) e aviso de cookies. Vale para todas as páginas.
+// Nada é carregado nem enviado antes de a pessoa tocar em "Aceitar". PIXEL ou CLARITY vazio = aquela ferramenta fica desligada.
 // Nunca enviar o que a pessoa digita nos formulários (nome, telefone, valores).
 (function(){
-const PIXEL='';
+const PIXEL='',CLARITY='zx9r38iol9';
+const USO=(CLARITY?'clarity ':'')+(PIXEL?'anuncios':''); // se entrar ferramenta nova, quem já aceitou é perguntado de novo
 const CHAVE='pc-cookies',MESES=6,ZAP='5516996177428';
-const ler=()=>{try{const o=JSON.parse(localStorage.getItem(CHAVE)||'null');return o&&Date.now()<o.ate?o.v:''}catch(e){return''}};
-const gravar=v=>{try{localStorage.setItem(CHAVE,JSON.stringify({v,ate:Date.now()+MESES*30*864e5}))}catch(e){}};
+const ler=()=>{try{const o=JSON.parse(localStorage.getItem(CHAVE)||'null');return o&&Date.now()<o.ate&&(o.v==='n'||o.uso===USO)?o.v:''}catch(e){return''}};
+const gravar=v=>{try{localStorage.setItem(CHAVE,JSON.stringify({v,uso:USO,ate:Date.now()+MESES*30*864e5}))}catch(e){}};
 let ligado=false,atual=null,visto='',fotosDe='';
 
 function ligar(){
- if(ligado||!PIXEL)return;ligado=true;
+ if(ligado||!USO)return;ligado=true;
+ if(CLARITY)ligarClarity();if(PIXEL)ligarPixel();
+ verCarro();
+}
+function ligarClarity(){
+ (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script',CLARITY);
+ clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'});
+}
+function ligarPixel(){
  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
  fbq.disablePushState=true;            // as páginas são contadas aqui, sem repetição
  fbq('set','autoConfig',false,PIXEL);  // sem captura automática de botões e formulários
  fbq('init',PIXEL);
  fbq('track','PageView');
- verCarro();
 }
-const ev=(nome,p)=>{if(ligado)fbq('track',nome,p||{})};
-const evp=(nome,p)=>{if(ligado)fbq('trackCustom',nome,p||{})};
+// No Clarity vai o nome da ação (para filtrar as gravações) e, na página do carro, o nome do carro.
+const NOMES={ViewContent:'ViuCarro',Contact:'ClicouWhatsApp',Search:'Buscou',CompleteRegistration:'EnviouRepasse'};
+const noClarity=(nome,p)=>{if(!CLARITY||nome==='ClicouBotao')return;clarity('event',nome==='Lead'?(p.content_name==='Venda Turbo'?'EnviouVendaTurbo':'EnviouNaoAchou'):NOMES[nome]||nome);if(nome==='ViewContent')clarity('set','carro',p.content_name)};
+const envia=(tipo,nome,p)=>{if(!ligado)return;if(PIXEL)fbq(tipo,nome,p||{});noClarity(nome,p||{})};
+const ev=(nome,p)=>envia('track',nome,p),evp=(nome,p)=>envia('trackCustom',nome,p);
 const doCarro=()=>atual?{content_ids:[atual.id],content_type:'product',content_name:atual.nome,content_category:atual.marca,preco:atual.preco}:{};
 function verCarro(){if(!ligado||!atual||visto===atual.id)return;visto=atual.id;ev('ViewContent',doCarro())}
 
@@ -57,10 +68,10 @@ document.addEventListener('scroll',e=>{const g=e.target;if(!ligado||!atual||g.id
 // Aviso de cookies
 const css=`#ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:520px;margin:auto;background:#fff;color:#0E2A47;border:1px solid #e4e0d6;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px #0005;font:500 14px/1.45 Inter,system-ui,sans-serif}#ck p{margin:0 0 10px;max-width:none}#ck a{color:#0E2A47;text-decoration:underline}#ck div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ck button{min-height:44px;border-radius:999px;border:2px solid #0E2A47;background:#fff;color:#0E2A47;font:800 15px Inter,system-ui,sans-serif;cursor:pointer}#ck button:focus-visible{outline:3px solid #F5A524;outline-offset:2px}`;
 function aviso(){
- if(!PIXEL||document.getElementById('ck'))return;
+ if(!USO||document.getElementById('ck'))return;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const d=document.createElement('div');d.id='ck';d.setAttribute('role','region');d.setAttribute('aria-label','Aviso de cookies');
- d.innerHTML='<p>Posso usar cookies para medir as visitas e te mostrar anúncios de carros no Facebook e no Instagram? <a href="/privacidade/">Saiba mais</a></p><div><button type="button" data-r="n">Recusar</button><button type="button" data-r="s">Aceitar</button></div>';
+ d.innerHTML='<p>Posso usar cookies para ver como o site é usado e melhorar as páginas'+(PIXEL?', e para te mostrar anúncios de carros no Facebook e no Instagram':'')+'? <a href="/privacidade/">Saiba mais</a></p><div><button type="button" data-r="n">Recusar</button><button type="button" data-r="s">Aceitar</button></div>';
  document.body.appendChild(d);
  // fica acima da barra e do botão de WhatsApp, sem cobrir nenhum dos dois
  const pos=()=>{const z=document.querySelector('.zap'),f=document.querySelector('.fab');let b=12;for(const x of [z,innerWidth<640?f:null])if(x&&x.offsetHeight)b=Math.max(b,innerHeight-x.getBoundingClientRect().top+10);d.style.bottom=b+'px'};
@@ -68,15 +79,16 @@ function aviso(){
  d.onclick=e=>{const r=e.target.dataset&&e.target.dataset.r;if(!r)return;gravar(r);d.remove();if(r==='s')ligar();estado()};
 }
 function desligar(){
- gravar('n');if(window.fbq)fbq('consent','revoke');
- for(const n of ['_fbp','_fbc'])for(const dom of ['','; domain='+location.hostname,'; domain=.'+location.hostname.replace(/^www\./,'')])document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+dom;
+ gravar('n');if(window.fbq)fbq('consent','revoke');if(window.clarity)clarity('consent',false);
+ for(const n of ['_fbp','_fbc','_clck','_clsk'])for(const dom of ['','; domain='+location.hostname,'; domain=.'+location.hostname.replace(/^www\./,'')])document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+dom;
  location.reload();
 }
 // Botão da página /privacidade/ para mudar a escolha
 function estado(){const s=document.getElementById('ckst'),b=document.getElementById('ckbt');if(!s||!b)return;
- if(!PIXEL){s.textContent='Hoje o site não usa cookies de anúncios.';b.hidden=true;return}
- const v=ler();s.textContent=v==='s'?'Você aceitou os cookies de anúncios.':v==='n'?'Você recusou os cookies de anúncios.':'Você ainda não escolheu.';
- b.hidden=!v;b.textContent=v==='s'?'Desligar cookies de anúncios':'Aceitar cookies de anúncios';
+ for(const x of document.querySelectorAll('[data-pixel]'))x.hidden=!PIXEL;
+ if(!USO){s.textContent='Hoje o site não usa esses cookies.';b.hidden=true;return}
+ const v=ler();s.textContent=v==='s'?'Você aceitou os cookies.':v==='n'?'Você recusou os cookies.':'Você ainda não escolheu.';
+ b.hidden=!v;b.textContent=v==='s'?'Desligar cookies':'Aceitar cookies';
  b.onclick=()=>{if(ler()==='s')desligar();else{gravar('s');ligar();estado()}}}
 
 const v=ler();if(v==='s')ligar();else if(!v){
