@@ -2,7 +2,7 @@
 // Nada é carregado nem enviado antes de a pessoa tocar em "Aceitar". PIXEL ou CLARITY vazio = aquela ferramenta fica desligada.
 // Nunca enviar o que a pessoa digita nos formulários (nome, telefone, valores).
 (function(){
-const PIXEL='',CLARITY='zx9r38iol9';
+const PIXEL='1625518426261714',CLARITY='zx9r38iol9';
 const USO=(CLARITY?'clarity ':'')+(PIXEL?'anuncios':''); // se entrar ferramenta nova, quem já aceitou é perguntado de novo
 const CHAVE='pc-cookies',MESES=6,ZAP='5516996177428';
 const ler=()=>{try{const o=JSON.parse(localStorage.getItem(CHAVE)||'null');return o&&Date.now()<o.ate&&(o.v==='n'||o.uso===USO)?o.v:''}catch(e){return''}};
