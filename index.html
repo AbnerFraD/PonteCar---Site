@@ -233,7 +233,7 @@ $('va').addEventListener('input',e=>{const d=dig(e.target.value).slice(0,8);e.ta
 $('vw').addEventListener('input',e=>{let d=dig(e.target.value);if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);const n=d.length>10?7:6;e.target.value=d.length<3?d:'('+d.slice(0,2)+') '+(d.length>n?d.slice(2,n)+'-'+d.slice(n):d.slice(2))});
 for(const i of ['va','vw'])$(i).addEventListener('input',e=>e.target.setCustomValidity(''));
 // Endereço do Apps Script que guarda as respostas na planilha da Venda Turbo. Vazio = só abre o WhatsApp.
-const SALVAR_VT='';
+const SALVAR_VT='https://script.google.com/macros/s/AKfycbxdN9EgtQ6MouqevnxqlRfCfxyhsbH3kzOegQLTFOAkdgKpR0FtXWpqBJb0OKO0aXD9/exec';
 const vtTela=n=>{for(const k of [1,2]){$('vt'+k).hidden=$('vt'+k).disabled=k!==n}const l=$('vt'+n).querySelector('legend');l.focus({preventScroll:true});scrollTo({top:$('vtf').getBoundingClientRect().top+scrollY-90,behavior:'smooth'})};
 const invalido=(i,m)=>{$(i).setCustomValidity(m);$(i).reportValidity()};
 $('vqt').addEventListener('input',fmt);
