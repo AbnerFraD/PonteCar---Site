@@ -137,9 +137,9 @@ body.nd .fab{display:none}body.nd footer{padding-bottom:110px}
 <section class="band" id="det" hidden></section>
 <div class="lb" id="lb" hidden role="dialog" aria-label="Fotos em tela cheia"><div class="bar"><span id="lbn"></span><button id="lbx" aria-label="Fechar">✕</button></div><div class="gs" id="lbg"></div><div class="bar"><button id="lbp" aria-label="Foto anterior">‹</button><button id="lbf" aria-label="Próxima foto">›</button></div></div>
 <div class="zap" id="zap" hidden><b id="zapp"></b><a class="btn" id="zapb">Chamar no WhatsApp</a></div>
-<footer class="band">Ponte Car Intermediações · Araraquara/SP · WhatsApp (16) 99617-7428 · <a href="https://www.instagram.com/abner__franco/">Instagram</a><br><a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a></footer>
+<footer class="band">Ponte Car Intermediações · Araraquara/SP · WhatsApp (16) 99617-7428 · <a href="https://www.instagram.com/abner__franco/">Instagram</a><br><a href="/carros-usados-araraquara/">Carros usados em Araraquara</a> · <a href="/carros-automaticos/">Carros automáticos</a> · <a href="/privacidade/">Privacidade e cookies</a></footer>
 <a class="fab" aria-label="Falar no WhatsApp" data-msg="Olá, Abner! Vi o site da Ponte Car."><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z"/></svg></a>
-<script src="/sh.js"></script>
+<script src="/sh.js"></script><script src="/px.js"></script>
 <script>{
 const WA='5516996177428';
 // Fonte dos carros: link CSV da planilha publicada (Arquivo > Compartilhar > Publicar na Web > CSV).
@@ -169,6 +169,10 @@ function vitrine(){$('vazio').hidden=carregando||carros.length>0;
  $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;$('nadaw').href=link('Olá, Abner!\n\nNão achei no site o carro que procuro.'+($('q').value.trim()?'\n🚗 *'+$('q').value.trim()+'*':''));
  $('cars').innerHTML=L.map(cardH).join('')}
 for(const i of ['q','fm','fa','fo','fc','fp'])$(i).addEventListener('input',vitrine);
+// Medição: a busca só envia o texto quando ele bate com algum carro (assim nunca vai nome ou telefone digitado por engano).
+const pcEv=(n,p,s)=>window.pcEvento&&pcEvento(n,p,s);let bt=0;
+$('q').addEventListener('input',()=>{clearTimeout(bt);bt=setTimeout(()=>{const t=norm($('q').value).trim();if(t.length<2)return;const L=carros.filter(c=>norm(c.title+' '+c.brand).includes(t));pcEv('Search',L.length?{search_string:t,resultados:L.length}:{resultados:0},true)},1500)});
+for(const [i,n] of [['fm','marca'],['fa','ano mínimo'],['fo','ordem'],['fc','câmbio'],['fp','preço']])$(i).addEventListener('change',e=>{if(e.target.value)pcEv('UsouFiltro',{filtro:n,opcao:e.target.selectedOptions[0].textContent})});
 function vista(g){$('cars').classList.toggle('gr',g);$('v1').setAttribute('aria-pressed',!g);$('v3').setAttribute('aria-pressed',g);try{localStorage.setItem('pc-vista',g?'g':'l')}catch(e){}}
 $('v1').onclick=()=>vista(false);$('v3').onclick=()=>vista(true);try{if(localStorage.getItem('pc-vista')=='g')vista(true)}catch(e){}
 $('lp').onclick=()=>{$('q').value='';$('fm').value='';$('fa').value='';$('fo').value='';$('fc').value='';$('fp').value='';vitrine()};
@@ -178,7 +182,7 @@ function pare(c){const p=num(c.price),o=carros.filter(x=>x.id!=c.id).sort((x,y)=
 let ultimo='',daLista=false;
 function rota(){const id=location.hash.startsWith('#carro-')?location.hash.slice(7):'';const c=carros.find(x=>x.id==id);
  if(!c&&ultimo){const k=document.querySelector('#cars a[href="#carro-'+CSS.escape(ultimo)+'"]');ultimo='';if(k){det.hidden=true;home.hidden=false;requestAnimationFrame(()=>k.scrollIntoView({block:'center'}));}}
- det.hidden=!c;home.hidden=!!c;document.body.classList.toggle('nd',!!c);$('zap').hidden=!c;if(!c){document.title='Carros usados à venda em Araraquara | Ponte Car Intermediações';return}
+ det.hidden=!c;home.hidden=!!c;document.body.classList.toggle('nd',!!c);$('zap').hidden=!c;window.pcCarro&&pcCarro(c?{id:c.id,nome:c.title+' '+c.ano,marca:c.brand,preco:num(c.price)}:null);if(!c){document.title='Carros usados à venda em Araraquara | Ponte Car Intermediações';return}
  ultimo=c.id;const f=c.fotos.length?c.fotos:['','',''];
  det.innerHTML=`<div class="in"><div class="topo"><a class="back pil" href="#carros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar aos carros</a><div class="vend"><a href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener" aria-label="Instagram do Abner Franco"><img src="/abner.jpg" width="44" height="44" alt="Abner Franco"></a><div><b>Abner Franco</b> <span>· seu intermediador</span><br><a class="vig" href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener"><i style="font-style:normal">Seguir no </i>Instagram</a></div></div></div><div class="dg"><div><div class="gw"><div class="gal" id="gal">${f.map((u,i)=>`<div style="--bg:url('${esc(tam(u,600))}')">${img(tam(u,1000),c.title+' foto '+(i+1))}</div>`).join('')}</div>${c.fotos.length>1?`<span class="gc" id="gc">1 de ${c.fotos.length}</span>`:''}</div><div class="nav"><button id="gpv" aria-label="Foto anterior">‹</button><button id="gnx" aria-label="Próxima foto">›</button></div>${c.fotos.length>1?'<p class="dica">Arraste para o lado ou toque na foto para ampliar</p>':''}</div>
  <div><h1>${esc(c.title)}</h1><div class="pr" style="font-size:30px;font-weight:800">${esc(preco(c.price))}</div><div class="sp"><div><small>Ano/Modelo</small>${esc(c.ano)}</div><div><small>Km</small>${esc(c.km)}</div><div><small>Câmbio</small>${esc(c.cambio)}</div><div><small>Local</small>Araraquara/SP</div></div>
@@ -216,11 +220,13 @@ $('pv').addEventListener('input',e=>{const d=dig(e.target.value).slice(0,9);e.ta
 for(const i of ['pa','pv'])$(i).addEventListener('input',e=>e.target.setCustomValidity(''));
 const fmt=e=>{const d=dig(e.target.value).slice(0,9);e.target.value=d?Number(d).toLocaleString('pt-BR'):''};$('vk').addEventListener('input',fmt);$('vv').addEventListener('input',fmt);
 $('vtf').onsubmit=e=>{e.preventDefault();const k=dig($('vk').value),v=dig($('vv').value);
+ pcEv('Lead',{content_name:'Venda Turbo'},true);
  zapAbrir(link('Olá, Abner!\n\nQuero vender meu carro na *Venda Turbo*.\n🚗 *'+$('vm').value.trim()+'*'+(k?'\n📍 '+Number(k).toLocaleString('pt-BR')+' km':'')+(v?'\n💰 Quero *R$ '+Number(v).toLocaleString('pt-BR')+'*':'')+'\n\nJá vou mandar as fotos.'))};
 $('pedido').onsubmit=e=>{e.preventDefault();const m=$('pm').value.trim(),a=dig($('pa').value);let v=+dig($('pv').value)||0;
  if(a&&(+a<1990||+a>ANO)){$('pa').setCustomValidity('Digite um ano entre 1990 e '+ANO+'.');$('pa').reportValidity();return}
  if(v&&v<1000)v*=1000;
  if(v&&v<5000){$('pv').setCustomValidity('Digite o valor completo, por exemplo 15.000.');$('pv').reportValidity();return}
+ pcEv('Lead',{content_name:'Não achou o carro'},true);
  zapAbrir(link('Olá, Abner!\n\nProcuro:\n🚗 *'+m+'*'+(a?'\n📅 A partir de '+a:'')+(v?'\n💰 Até *R$ '+v.toLocaleString('pt-BR')+'*':'')))};
 $('hav').src=document.querySelector('.av').src;
 for(const a of document.querySelectorAll('a[data-msg]'))a.href=link(a.dataset.msg);
