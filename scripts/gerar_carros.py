@@ -210,7 +210,7 @@ for cam, tit, f, desc in LANDS:
     pagina(cam, f"{tit} | Ponte Car", desc, corpo)
 
 hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-urls = ["", *[l[0] for l in LANDS], *[f"carro/{c['id']}/" for c in carros]]
+urls = ["", "venda-turbo/", *[l[0] for l in LANDS], *[f"carro/{c['id']}/" for c in carros]]
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                + "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{hoje}</lastmod></url>\n" for u in urls + ["privacidade/"]) + "</urlset>\n")
 json.dump({"carros": sorted(ok), "sem_foto": [c["id"] for c in carros if not c["fotos"]], "problemas": problemas},
