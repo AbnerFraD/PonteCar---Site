@@ -12,7 +12,7 @@
 - [Carros à venda](https://pontecar.com.br/): vitrine com fotos e preços dos carros disponíveis
 - [Carros usados em Araraquara](https://pontecar.com.br/carros-usados-araraquara/)
 - [Carros automáticos](https://pontecar.com.br/carros-automaticos/)
-- [Venda Turbo](https://pontecar.com.br/#vender): para quem quer vender o carro
+- [Venda Turbo](https://pontecar.com.br/venda-turbo/): para quem quer vender o carro
 
 ## Contato
 - Abner Franco, Ponte Car Intermediações, Araraquara/SP

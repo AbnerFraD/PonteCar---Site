@@ -54,7 +54,7 @@ document.addEventListener('click',e=>{
  if(b.closest('#shx')){if(!b.classList.contains('shf'))evp('CompartilhouPor',Object.assign({canal:texto(b)},doCarro()));return}
  if(h.includes('chat.whatsapp.com'))return evp('EntrouComunidadeRepasse');
  if(h.includes('instagram.com'))return evp('ClicouInstagram',doCarro());
- if(h==='#vender')return evp('QueroVender');
+ if(h==='/venda-turbo/')return evp('QueroVender');
  if(h==='#carros'&&b.closest('.cta'))return evp('QueroComprar');
  if(/^\/repasse/.test(h))return evp('InteresseRepasse');
  if(b.id==='gpv'||b.id==='gnx')return;             // passar foto já conta em ViuFotos
