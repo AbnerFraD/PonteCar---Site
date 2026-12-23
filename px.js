@@ -27,7 +27,7 @@ function ligarPixel(){
 }
 // No Clarity vai o nome da ação (para filtrar as gravações) e, na página do carro, o nome do carro.
 const NOMES={ViewContent:'ViuCarro',Contact:'ClicouWhatsApp',Search:'Buscou',CompleteRegistration:'EnviouRepasse'};
-const noClarity=(nome,p)=>{if(!CLARITY||nome==='ClicouBotao')return;clarity('event',nome==='Lead'?(p.content_name==='Venda Turbo'?'EnviouVendaTurbo':'EnviouNaoAchou'):NOMES[nome]||nome);if(nome==='ViewContent')clarity('set','carro',p.content_name)};
+const noClarity=(nome,p)=>{if(!CLARITY||nome==='ClicouBotao')return;clarity('event',nome==='Lead'?(p.content_name==='Venda Turbo'?'EnviouVendaTurbo':p.content_name==='Simular financiamento'?'EnviouSimulacao':'EnviouNaoAchou'):NOMES[nome]||nome);if(nome==='ViewContent')clarity('set','carro',p.content_name)};
 const envia=(tipo,nome,p)=>{if(!ligado)return;if(PIXEL)fbq(tipo,nome,p||{});noClarity(nome,p||{})};
 const ev=(nome,p)=>envia('track',nome,p),evp=(nome,p)=>envia('trackCustom',nome,p);
 const doCarro=()=>atual?{content_ids:[atual.id],content_type:'product',content_name:atual.nome,content_category:atual.marca,preco:atual.preco}:{};
@@ -46,7 +46,8 @@ document.addEventListener('click',e=>{
  if(!ligado||!e.target.closest)return;
  const b=e.target.closest('a,button');
  if(!b){if(atual&&e.target.closest('.gal'))evp('AmpliouFoto',doCarro());return}
- if(b.closest('#ck')||b.type==='submit')return;
+ if(b.closest('#ck')||b.closest('#simd')||b.type==='submit')return;
+ if(b.id==='simf')return evp('AbriuSimulacao',doCarro());
  const h=b.getAttribute('href')||'';
  if(h.includes('wa.me/'+ZAP))return ev('Contact',Object.assign({botao:lugar(b)},doCarro()));
  if(b.id==='shr')return evp('Compartilhou',doCarro());
