@@ -33,7 +33,8 @@ footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15p
 <form id="f" data-clarity-mask="true">
 <label>Nome<input id="n" required maxlength="60" autocomplete="name"></label>
 <label>Cidade<input id="d" required maxlength="60" autocomplete="address-level2" placeholder="Ex.: Araraquara"></label>
-<label>Quanto pensa em investir<select id="v" required><option value="">Escolha</option><option>R$ 40 a 60 mil</option><option>R$ 60 a 100 mil</option><option>Acima de R$ 100 mil</option></select></label>
+<label>Quanto pretende investir?<select id="v" required><option value="">Escolha</option><option>R$ 40 a 60 mil</option><option>R$ 60 a 100 mil</option><option>Acima de R$ 100 mil</option></select></label>
+<label>Quando pretende investir?<select id="q" required><option value="">Escolha</option><option>O quanto antes</option><option>Nos próximos 30 dias</option><option>De 1 a 3 meses</option><option>Ainda estou só conhecendo</option></select></label>
 <label>Já comprou carro para revender?<select id="p" required><option value="">Escolha</option><option>Nunca</option><option>Algumas vezes</option><option>Faço isso sempre</option></select></label>
 <p class="aviso" style="margin:0">⚠ <b>Não existe lucro garantido.</b> O carro pode demorar a vender ou ser vendido por menos do que você pagou.</p>
 <label class="ck"><input type="checkbox" id="ok" required>Entendo que não há lucro garantido e que posso ter prejuízo.</label>
@@ -47,7 +48,7 @@ footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15p
 <script>
 const $=i=>document.getElementById(i);
 $('f').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim();
- const m=`Olá, Abner! Vim pelo site da Ponte Car.\n\n💼 *Quero conversar sobre investir em carros*\n\n👤 *Nome:* ${t('n')}\n📍 *Cidade:* ${t('d')}\n💰 *Valor para investir:* ${t('v')}\n🔁 *Já comprou para revender?* ${t('p')}`;
+ const m=`Olá, Abner! Vim pelo site da Ponte Car.\n\n💼 *Quero conversar sobre investir em carros*\n\n👤 *Nome:* ${t('n')}\n📍 *Cidade:* ${t('d')}\n💰 *Valor para investir:* ${t('v')}\n📅 *Quando pretende investir:* ${t('q')}\n🔁 *Já comprou para revender?* ${t('p')}`;
  window.pcEvento&&pcEvento('InteresseInvestidor',{});
  const u='https://wa.me/5516996177428?text='+encodeURIComponent(m);
  if(matchMedia('(pointer:fine)').matches)window.open(u,'_blank','noopener');else location.href=u};
