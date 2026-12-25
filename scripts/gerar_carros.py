@@ -4,7 +4,7 @@
 #   sitemap.xml e status.json (lido pela checagem diária)
 # Uso: python3 scripts/gerar_carros.py [id]  -> com id, gera só esse carro (teste).
 import csv, html, io, json, os, re, shutil, sys, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 CSV = "https://docs.google.com/spreadsheets/d/1Vyo3iGaCzf5rlRQvvZaJQoKGjZJj_vhDrB7Zqvh1DME/gviz/tq?tqx=out:csv&sheet=Carros"
 SITE = "https://pontecar.com.br"
@@ -72,6 +72,37 @@ wa = lambda m: f"https://wa.me/{WA}?text=" + urllib.request.quote("Olá, Abner! 
 LAUDO = '<span class="lau"><span aria-hidden="true">✅</span>Laudo cautelar</span>'
 laudo = lambda c: LAUDO if re.search(r"laudo cautelar (100% )?aprovado", c.get("description", ""), re.I) else ""
 
+# Oferta: colunas opcionais da planilha. preco_oferta = preço novo (o price continua sendo o de hoje, que aparece riscado);
+# oferta_ate = último dia, dd/mm/aaaa (vazio = até apagar o preco_oferta). Mesma regra no index.html (função oferta).
+OFERTA = "Oferta de fim de ano"
+HOJE = (datetime.now(timezone.utc) - timedelta(hours=3)).strftime("%Y-%m-%d")
+
+def data_iso(v):
+    for f in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(v, f).strftime("%Y-%m-%d")
+        except ValueError:
+            pass
+    return ""
+
+def ler_oferta(r):
+    """Devolve (preço novo, data final, problema). Na dúvida, não mostra a oferta."""
+    if not r.get("preco_oferta"):
+        return 0, "", ""
+    novo, ate = numero(re.sub(r"[.,]\d{2}(?=\s*(BRL)?$)", "", r["preco_oferta"])), data_iso(r.get("oferta_ate", ""))
+    if r.get("oferta_ate") and not ate:
+        return 0, "", "oferta_ate com data inválida (use dd/mm/aaaa); oferta não mostrada"
+    if ate and ate < HOJE:
+        return 0, "", ""
+    if not 0.5 * r["valor"] < novo < r["valor"]:
+        return 0, "", "preco_oferta precisa ser menor que o price (e não menos que a metade); oferta não mostrada"
+    return novo, ate, ""
+
+tag = lambda c, cls="ofx": f'<span class="{cls}">🎉 {OFERTA}</span>' if c["de"] else ""
+preco_html = lambda c: f'<s class="pde"><span class="vh">De </span>{reais(c["de"])}</s><span class="pof"><span class="vh">por </span>{reais(c["valor"])}</span>' if c["de"] else reais(c["valor"])
+# o ~ risca o texto no WhatsApp
+preco_msg = lambda c: f'De ~{reais(c["de"])}~ por *{reais(c["valor"])}*\n🎉 {OFERTA}' if c["de"] else ""
+
 carros, problemas = [], []
 for n, r in enumerate(linhas, start=2):
     try:
@@ -90,6 +121,11 @@ for n, r in enumerate(linhas, start=2):
             problemas.append({"linha": n, "id": i, "carro": r.get("title", ""), "problema": ", ".join(dict.fromkeys(falta))})
             continue
         r["valor"] = numero(r["price"])
+        novo, r["ate"], erro = ler_oferta(r)
+        r["de"] = r["valor"] if novo else 0
+        r["valor"] = novo or r["valor"]
+        if erro:
+            problemas.append({"linha": n, "id": i, "carro": r["title"], "problema": erro})
         r["raw"] = [u for u in [r["image_link"], *re.split(r"[|,\s]+", r.get("additional_image_link", ""))] if u.strip()]
         fab, mod = r.get("ano", "").strip(), r.get("ano_modelo", "").strip()
         if mod and "/" not in fab:
@@ -112,6 +148,7 @@ header{background:#081B30;color:#F6F4EF;display:flex;justify-content:space-betwe
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.car{background:#fff;border:1px solid #e4e0d6;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none}.car .fw{aspect-ratio:4/3;padding:0;background:#0E2A47;position:relative;overflow:hidden}.car img{width:100%;display:block}.car div{padding:12px}.car b{display:block}
 footer{background:#081B30;color:#cfd8e2;padding:24px max(5vw,16px);font-size:15px}footer a{color:#F5A524}
 .gw{position:relative}.gc{position:absolute;right:10px;bottom:10px;background:#000b;color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;pointer-events:none}.dica{text-align:center;color:#5b6b7c;font-size:14px;margin:6px 0 0}
+.ofx{display:block;background:#B3201B;color:#fff;font-weight:800;font-size:14px;line-height:1.3;text-align:center;padding:6px 8px}.car .ofx{padding:6px 8px}.pde{display:block;color:#5b6b7c;font-size:.68em;font-weight:700;line-height:1.2}.pof{color:#B3201B}.ofd{display:inline-block;border-radius:8px;padding:5px 12px;margin:0 0 6px}.oft{margin:2px 0 8px;font-size:14px;color:#5b6b7c}.zap .pde{color:#cfd8e2;font-size:14px}.zap .pof{color:#F5A524}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .zap{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));background:#081B30;color:#F6F4EF;box-shadow:0 -4px 16px #0004}.zap b{font-size:20px;white-space:nowrap}.zap .btn{background:#25D366;color:#fff;margin:0}body:has(.zap) footer{padding-bottom:110px}
 @media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}@media(max-width:899px){.sim .car:nth-child(n+5){display:none}}@media(min-width:900px){.cars.sim{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden}}
 </style>"""
@@ -130,11 +167,14 @@ def pagina(caminho, titulo, desc, corpo, og_img=f"{SITE}/og.jpg", extra=""):
     open(os.path.join(caminho, "index.html"), "w", encoding="utf-8").write(doc)
 
 def card(c):
-    return f'<a class="car" href="/carro/{c["id"]}/"><div class="fw" style="--bg:url(\'{E(foto(c["image_link"], 600))}\')"><img loading="lazy" referrerpolicy="no-referrer" src="{E(foto(c["image_link"], 600))}" alt="{E(c["nome"])}"></div><div><b>{E(c["nome"])}</b>{E(c["kmtxt"])} · {E(c.get("cambio", ""))}<br><b>{reais(c["valor"])}</b></div></a>'
+    return f'<a class="car" href="/carro/{c["id"]}/"><div class="fw" style="--bg:url(\'{E(foto(c["image_link"], 600))}\')"><img loading="lazy" referrerpolicy="no-referrer" src="{E(foto(c["image_link"], 600))}" alt="{E(c["nome"])}"></div>{tag(c)}<div><b>{E(c["nome"])}</b>{E(c["kmtxt"])} · {E(c.get("cambio", ""))}<br><b>{preco_html(c)}</b></div></a>'
 
 # link reserva do botão "Simular financiamento" (a caixinha fica em /sim.js). Mesmo texto no index.html. Não pedir CPF por aqui.
 def simular(c):
-    return f"Quero simular o financiamento deste carro:\n🚗 *{c['nome']}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{c['id']}/\n\n💵 Entrada: R$ \n📅 Em quantas vezes: "
+    return f"Quero simular o financiamento deste carro:\n🚗 *{c['nome']}*\n💰 {preco_msg(c) or reais(c['valor'])}\n🔗 {SITE}/carro/{c['id']}/\n\n💵 Entrada: R$ \n📅 Em quantas vezes: "
+
+def validade(c):
+    return f'<p class="oft">Oferta válida até {"/".join(reversed(c["ate"].split("-")))}, enquanto o carro estiver disponível.</p>' if c["de"] and c["ate"] else ""
 
 def pagina_carro(c):
     i, nome = c["id"], c["nome"]
@@ -142,22 +182,24 @@ def pagina_carro(c):
           "vehicleModelDate": (re.findall(r"\d{4}", c.get("ano", "")) or [""])[-1], "vehicleTransmission": c.get("cambio", ""), "itemCondition": "https://schema.org/UsedCondition",
           "image": c["fotos"][:10], "url": f"{SITE}/carro/{i}/", "description": " ".join(c.get("description", "").split())[:1500],
           "offers": {"@type": "Offer", "price": c["valor"], "priceCurrency": "BRL", "availability": "https://schema.org/InStock", "url": f"{SITE}/carro/{i}/"}}
+    if c["de"] and c["ate"]:
+        ld["offers"]["priceValidUntil"] = c["ate"]
     if numero(c.get("km")):
         ld["mileageFromOdometer"] = {"@type": "QuantitativeValue", "value": numero(c.get("km")), "unitCode": "KMT"}
     extra = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     fotos = "".join(f'<div class="fw" style="--bg:url(\'{E(re.sub(r"=w1600$", "=w600", u))}\')"><img referrerpolicy="no-referrer" src="{E(re.sub(r"=w1600$", "=w1000", u))}" alt="{E(nome)} foto {k+1}"{" loading=lazy" if k else ""}></div>' for k, u in enumerate(c["fotos"]))
     ficha = "".join(f"<div><small>{a}</small>{E(b)}</div>" for a, b in (("Marca", c.get("brand", "")), ("Ano/Modelo", c.get("ano", "")), ("Km", c["kmtxt"]), ("Câmbio", c.get("cambio", "")), ("Local", "Araraquara/SP")) if b)
     outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:8]
-    amigo = f"🚗 *{nome}*\n💰 *{reais(c['valor'])}*\n\nVeja fotos e detalhes:\n{SITE}/carro/{i}/"
+    amigo = f"🚗 *{nome}*\n💰 {preco_msg(c) or '*' + reais(c['valor']) + '*'}\n\nVeja fotos e detalhes:\n{SITE}/carro/{i}/"
     corpo = f"""<main class="in"><div class="topo"><a class="pil" href="/#carros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Ver todos os carros</a><div class="vend"><a href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener" aria-label="Instagram do Abner Franco"><img src="/abner.jpg" width="44" height="44" alt="Abner Franco"></a><div><b>Abner Franco</b> <span>· seu intermediador</span><br><a class="vig" href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener"><i style="font-style:normal">Seguir no </i>Instagram</a></div></div></div><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
-<h1>{E(nome)} à venda em Araraquara</h1><div class="pr">{reais(c["valor"])}</div>{laudo(c)}<div class="sp">{ficha}</div>
+<h1>{E(nome)} à venda em Araraquara</h1>{tag(c, "ofx ofd")}<div class="pr">{preco_html(c)}</div>{validade(c)}{laudo(c)}<div class="sp">{ficha}</div>
 
-<a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a>
+<a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {preco_msg(c) or reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a>
 <a class="btn o" id="simf" href="{E(wa(simular(c)))}" data-nome="{E(nome)}" data-preco="{reais(c['valor'])}" data-url="{SITE}/carro/{i}/">🏦 Simular financiamento</a><p class="nsim">Sujeito à análise de crédito do banco.</p>
 <a class="btn o sm" id="shr" href="https://wa.me/?text={E(urllib.request.quote(amigo))}">Compartilhar</a></div></div>
 <h2>Sobre o carro</h2><p class="desc">{E(c.get("description", ""))}</p>
 {"<h2>Carros parecidos:</h2><div class='cars sim'>" + "".join(map(card, outros)) + "</div>" if outros else ""}</main>
-<div class="zap"><b>{reais(c["valor"])}</b><a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Chamar no WhatsApp</a></div>
+<div class="zap"><b>{preco_html(c)}</b><a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {preco_msg(c) or reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Chamar no WhatsApp</a></div>
 <script src="/sh.js"></script><script src="/sim.js"></script><script>if(matchMedia("(min-width:900px)").matches&&!location.hash)scrollTo(0,document.querySelector(".topo").getBoundingClientRect().top+scrollY-12);const s=document.getElementById("shr");s.onclick=e=>{{e.preventDefault();shAbrir(decodeURIComponent(s.href.split("text=")[1]),location.href.split("#")[0])}};const g=document.getElementById("gal"),n=document.getElementById("gc");if(n)g.onscroll=()=>n.textContent=Math.round(g.scrollLeft/(g.clientWidth||1))+1+" de "+g.children.length;</script>"""
     desc = f"{nome} por {reais(c['valor'])}, {c['kmtxt']}, câmbio {c.get('cambio', '').lower()}. Fale com Abner Franco pelo WhatsApp. Araraquara/SP."
     pagina(f"carro/{i}/", f"{nome} à venda em Araraquara | Ponte Car", desc, corpo, og_img=foto(c["image_link"], 1200), extra=extra)
@@ -192,7 +234,7 @@ def base(u):
     i = fid(u)
     return f"/{FOTOS}/{i}" if i and all(os.path.exists(local(i, w)) for w in TAMS) else foto(u, 1600)
 json.dump([{"id": c["id"], "title": c["title"], "brand": c.get("brand", ""), "description": c.get("description", ""), "ano": c.get("ano", ""),
-            "km": c.get("km", ""), "cambio": c.get("cambio", ""), "price": c["price"], "fotos": [base(u) for u in c["raw"]]} for c in reversed(carros)],
+            "km": c.get("km", ""), "cambio": c.get("cambio", ""), "price": c["price"], **({"preco_oferta": f"{c['valor']} BRL", "oferta_ate": c["ate"]} if c["de"] else {}), "fotos": [base(u) for u in c["raw"]]} for c in reversed(carros)],
           open("carros.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 ok = {c["id"] for c in carros}
 os.makedirs("carro", exist_ok=True)
