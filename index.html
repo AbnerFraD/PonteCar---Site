@@ -186,10 +186,16 @@ const kmN=k=>{const d=String(k||'').replace(/\D/g,'');return d?+d:1e9};
 // o selo só aparece quando a descrição diz que o laudo cautelar foi aprovado (mesma regra em scripts/gerar_carros.py)
 const laudo=c=>/laudo cautelar (100% )?aprovado/i.test(c.description||'')?'<span class="lau"><span aria-hidden="true">✅</span>Laudo cautelar</span>':'';
 const cardH=c=>`<a class="car" href="#carro-${esc(c.id)}"><div class="ph" style="--bg:url('${esc(tam(c.fotos[0],600))}')">${img(tam(c.fotos[0],600),c.title)}</div>${tag(c)}<div class="tx"><h3>${esc(c.title)}</h3><span class="nc">${esc(curto(c.title))}</span><span class="yc">${esc(c.ano)} · ${esc($('fk').value||$('fo').value=='km'?c.km:c.cambio)}</span><span class="mt">${esc(c.ano)} · ${esc(c.km)} · ${esc(c.cambio)}</span><span class="pr">${precoH(c)}</span>${laudo(c)}<span class="btn">Ver fotos e detalhes</span></div></a>`;
+// Busca: acha o carro com as palavras em qualquer ordem, por marca (e apelido), modelo, ano ou câmbio, com ou sem hífen ("tcross", "s 10")
+const APELIDO={volkswagen:'vw',chevrolet:'gm'};
+const palavras=t=>norm(t).split(/[^a-z0-9.]+/).filter(Boolean);
+const achou=(c,q)=>{const b=palavras(q);if(!b.length)return true;
+ const auto=/auto|cvt|dct|tiptronic/.test(norm(c.cambio)),h=palavras([c.title,c.brand,APELIDO[norm(c.brand)]||'',c.ano,c.cambio,auto?'automatico automatica':''].join(' '));
+ return norm(c.title+' '+c.brand).includes(norm(q).trim())||b.every(x=>h.some(w=>w.startsWith(x)))||h.some((w,i)=>h.slice(i,i+4).join('').startsWith(b.join('')))};
 function vitrine(){$('vazio').hidden=carregando||carros.length>0;
  if(carregando){$('cars').innerHTML=Array(4).fill('<div class="car sk" aria-hidden="true"><div class="ph"></div><div class="tx">Carregando carros…</div></div>').join('');return}$('busca').hidden=carros.length<2;
- const cb=$('fc').value,q=norm($('q').value),m=$('fm').value,a=+$('fa').value||0,o=$('fo').value,k=+$('fk').value||0,[p1,p2]=($('fp').value||'-').split('-').map(Number);
- let L=carros.filter(c=>(!p1||num(c.price)>p1)&&(!p2||num(c.price)<=p2)&&(!k||kmN(c.km)<=k)&&(!q||norm(c.title+' '+c.brand).includes(q))&&(!m||c.brand==m)&&(!a||yr(c.ano)>=a)&&(!cb||(/manual/.test(norm(c.cambio))?'m':/auto|cvt|dct|tiptronic/.test(norm(c.cambio))?'a':'')==cb));
+ const cb=$('fc').value,q=$('q').value,m=$('fm').value,a=+$('fa').value||0,o=$('fo').value,k=+$('fk').value||0,[p1,p2]=($('fp').value||'-').split('-').map(Number);
+ let L=carros.filter(c=>(!p1||num(c.price)>p1)&&(!p2||num(c.price)<=p2)&&(!k||kmN(c.km)<=k)&&achou(c,q)&&(!m||c.brand==m)&&(!a||yr(c.ano)>=a)&&(!cb||(/manual/.test(norm(c.cambio))?'m':/auto|cvt|dct|tiptronic/.test(norm(c.cambio))?'a':'')==cb));
  if(o=='pa')L.sort((x,y)=>num(x.price)-num(y.price));if(o=='pd')L.sort((x,y)=>num(y.price)-num(x.price));if(o=='km')L.sort((x,y)=>kmN(x.km)-kmN(y.km));if(o=='ad')L.sort((x,y)=>yr(y.ano)-yr(x.ano));if(o=='aa')L.sort((x,y)=>yr(x.ano)-yr(y.ano));
  $('cnt').textContent=L.length==1?'1 carro':L.length+' carros';$('nada').hidden=!carros.length||L.length>0;$('nadaw').href=link('Olá, Abner!\n\nNão achei no site o carro que procuro.')
  $('cars').innerHTML=L.map(cardH).join('')}
@@ -198,7 +204,7 @@ for(const i of ['q','fm','fa','fo','fc','fp','fk'])$(i).addEventListener('input'
 $('nadaw').addEventListener('click',e=>{e.preventDefault();zapAbrir(link('Olá, Abner!\n\nNão achei no site o carro que procuro.'+($('q').value.trim()?'\n🚗 *'+$('q').value.trim()+'*':'')))});
 // Medição: a busca só envia o texto quando ele bate com algum carro (assim nunca vai nome ou telefone digitado por engano).
 const pcEv=(n,p,s)=>window.pcEvento&&pcEvento(n,p,s);let bt=0;
-$('q').addEventListener('input',()=>{clearTimeout(bt);bt=setTimeout(()=>{const t=norm($('q').value).trim();if(t.length<2)return;const L=carros.filter(c=>norm(c.title+' '+c.brand).includes(t));pcEv('Search',L.length?{search_string:t,resultados:L.length}:{resultados:0},true)},1500)});
+$('q').addEventListener('input',()=>{clearTimeout(bt);bt=setTimeout(()=>{const t=norm($('q').value).trim();if(t.length<2)return;const L=carros.filter(c=>achou(c,t));pcEv('Search',L.length?{search_string:t,resultados:L.length}:{resultados:0},true)},1500)});
 for(const [i,n] of [['fm','marca'],['fa','ano mínimo'],['fo','ordem'],['fc','câmbio'],['fp','preço'],['fk','km']])$(i).addEventListener('change',e=>{if(e.target.value)pcEv('UsouFiltro',{filtro:n,opcao:e.target.selectedOptions[0].textContent})});
 function vista(g){$('cars').classList.toggle('gr',g);$('v1').setAttribute('aria-pressed',!g);$('v3').setAttribute('aria-pressed',g);try{localStorage.setItem('pc-vista',g?'g':'l')}catch(e){}}
 $('v1').onclick=()=>vista(false);$('v3').onclick=()=>vista(true);try{if(localStorage.getItem('pc-vista')=='g')vista(true)}catch(e){}
