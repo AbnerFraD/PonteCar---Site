@@ -4,7 +4,7 @@
 #   sitemap.xml e status.json (lido pela checagem diária)
 # Uso: python3 scripts/gerar_carros.py [id]  -> com id, gera só esse carro (teste).
 import csv, html, io, json, os, re, shutil, sys, urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 CSV = "https://docs.google.com/spreadsheets/d/1Vyo3iGaCzf5rlRQvvZaJQoKGjZJj_vhDrB7Zqvh1DME/gviz/tq?tqx=out:csv&sheet=Carros"
 SITE = "https://pontecar.com.br"
@@ -103,6 +103,28 @@ preco_html = lambda c: f'<s class="pde"><span class="vh">De </span>{reais(c["de"
 # o ~ risca o texto no WhatsApp
 preco_msg = lambda c: f'De ~{reais(c["de"])}~ por *{reais(c["valor"])}*\n🎉 {OFERTA}' if c["de"] else ""
 
+# FIPE: colunas opcionais fipe (valor) e fipe_ref (mm/aaaa). O selo só aparece com o preço em vigor abaixo da FIPE, e some no dia 11
+# do mês seguinte ao da referência, para não anunciar FIPE velha. Mostra o desconto do jeito que parece maior:
+# R$ 5 mil ou mais, em reais; 3% ou mais, em porcentagem (arredondada para baixo); menos que isso, sem número.
+# Mesma regra no index.html (função fipe).
+def ler_fipe(r):
+    m = re.search(r"(\d{1,2})/(\d{4})$", r.get("fipe_ref", ""))
+    v = numero(re.sub(r"[.,]\d{2}(?=\s*(BRL)?$)", "", r.get("fipe", "")))
+    if not v or not m or not 1 <= int(m[1]) <= 12:
+        return 0, ""
+    mes, ano = int(m[1]), int(m[2])
+    if date.fromisoformat(HOJE) > date(ano + mes // 12, mes % 12 + 1, 10):
+        return 0, ""
+    return v, f"{mes:02d}/{ano}"
+
+def selo_fipe(c):
+    if not c["fipe_v"] > c["valor"]:
+        return ""
+    dif = c["fipe_v"] - c["valor"]
+    pct = dif * 100 // c["fipe_v"]
+    txt = f"{reais(dif)} abaixo" if dif >= 5000 else f"{pct}% abaixo" if pct >= 3 else "Abaixo"
+    return f'<span class="lau"><span aria-hidden="true">✅</span>{txt} da FIPE</span> '
+
 carros, problemas = [], []
 for n, r in enumerate(linhas, start=2):
     try:
@@ -124,6 +146,7 @@ for n, r in enumerate(linhas, start=2):
         novo, r["ate"], erro = ler_oferta(r)
         r["de"] = r["valor"] if novo else 0
         r["valor"] = novo or r["valor"]
+        r["fipe_v"], r["fipe_m"] = ler_fipe(r)
         if erro:
             problemas.append({"linha": n, "id": i, "carro": r["title"], "problema": erro})
         r["raw"] = [u for u in [r["image_link"], *re.split(r"[|,\s]+", r.get("additional_image_link", ""))] if u.strip()]
@@ -167,7 +190,7 @@ def pagina(caminho, titulo, desc, corpo, og_img=f"{SITE}/og.jpg", extra=""):
     open(os.path.join(caminho, "index.html"), "w", encoding="utf-8").write(doc)
 
 def card(c):
-    return f'<a class="car" href="/carro/{c["id"]}/"><div class="fw" style="--bg:url(\'{E(foto(c["image_link"], 600))}\')"><img loading="lazy" referrerpolicy="no-referrer" src="{E(foto(c["image_link"], 600))}" alt="{E(c["nome"])}"></div>{tag(c)}<div><b>{E(c["nome"])}</b>{E(c["kmtxt"])} · {E(c.get("cambio", ""))}<br><b>{preco_html(c)}</b></div></a>'
+    return f'<a class="car" href="/carro/{c["id"]}/"><div class="fw" style="--bg:url(\'{E(foto(c["image_link"], 600))}\')"><img loading="lazy" referrerpolicy="no-referrer" src="{E(foto(c["image_link"], 600))}" alt="{E(c["nome"])}"></div>{tag(c)}<div><b>{E(c["nome"])}</b>{E(c["kmtxt"])} · {E(c.get("cambio", ""))}<br><b>{preco_html(c)}</b>{selo_fipe(c)}</div></a>'
 
 # link reserva do botão "Simular financiamento" (a caixinha fica em /sim.js). Mesmo texto no index.html. Não pedir CPF por aqui.
 def simular(c):
@@ -175,6 +198,9 @@ def simular(c):
 
 def validade(c):
     return f'<p class="oft">Oferta válida até {"/".join(reversed(c["ate"].split("-")))}, enquanto o carro estiver disponível.</p>' if c["de"] and c["ate"] else ""
+
+def linha_fipe(c):
+    return f'<p class="oft">Tabela FIPE: {reais(c["fipe_v"])} (referência {c["fipe_m"]})</p>' if c["fipe_v"] > c["valor"] else ""
 
 def pagina_carro(c):
     i, nome = c["id"], c["nome"]
@@ -192,7 +218,7 @@ def pagina_carro(c):
     outros = sorted((x for x in carros if x["id"] != i), key=lambda x: abs(x["valor"] - c["valor"]))[:8]
     amigo = f"🚗 *{nome}*\n💰 {preco_msg(c) or '*' + reais(c['valor']) + '*'}\n\nVeja fotos e detalhes:\n{SITE}/carro/{i}/"
     corpo = f"""<main class="in"><div class="topo"><a class="pil" href="/#carros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Ver todos os carros</a><div class="vend"><a href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener" aria-label="Instagram do Abner Franco"><img src="/abner.jpg" width="44" height="44" alt="Abner Franco"></a><div><b>Abner Franco</b> <span>· seu intermediador</span><br><a class="vig" href="https://www.instagram.com/abner__franco/" target="_blank" rel="noopener"><i style="font-style:normal">Seguir no </i>Instagram</a></div></div></div><div class="g"><div><div class="gw"><div class="gal" id="gal">{fotos}</div>{f'<span class="gc" id="gc">1 de {len(c["fotos"])}</span>' if len(c["fotos"]) > 1 else ""}</div>{'<p class="dica">Arraste para o lado para ver mais fotos</p>' if len(c["fotos"]) > 1 else ""}</div><div>
-<h1>{E(nome)} à venda em Araraquara</h1>{tag(c, "ofx ofd")}<div class="pr">{preco_html(c)}</div>{validade(c)}{laudo(c)}<div class="sp">{ficha}</div>
+<h1>{E(nome)} à venda em Araraquara</h1>{tag(c, "ofx ofd")}<div class="pr">{preco_html(c)}</div>{validade(c)}{selo_fipe(c)}{laudo(c)}{linha_fipe(c)}<div class="sp">{ficha}</div>
 
 <a class="btn" href="{E(wa(f"Tenho interesse neste carro:\n🚗 *{nome}*\n💰 {preco_msg(c) or reais(c['valor'])}\n🔗 {SITE}/carro/{i}/"))}">Tenho interesse, chamar no WhatsApp</a>
 <a class="btn o" id="simf" href="{E(wa(simular(c)))}" data-nome="{E(nome)}" data-preco="{reais(c['valor'])}" data-url="{SITE}/carro/{i}/">🏦 Simular financiamento</a><p class="nsim">Sujeito à análise de crédito do banco.</p>
@@ -234,7 +260,7 @@ def base(u):
     i = fid(u)
     return f"/{FOTOS}/{i}" if i and all(os.path.exists(local(i, w)) for w in TAMS) else foto(u, 1600)
 json.dump([{"id": c["id"], "title": c["title"], "brand": c.get("brand", ""), "description": c.get("description", ""), "ano": c.get("ano", ""),
-            "km": c.get("km", ""), "cambio": c.get("cambio", ""), "price": c["price"], **({"preco_oferta": f"{c['valor']} BRL", "oferta_ate": c["ate"]} if c["de"] else {}), "fotos": [base(u) for u in c["raw"]]} for c in reversed(carros)],
+            "km": c.get("km", ""), "cambio": c.get("cambio", ""), "price": c["price"], **({"preco_oferta": f"{c['valor']} BRL", "oferta_ate": c["ate"]} if c["de"] else {}), **({"fipe": c["fipe_v"], "fipe_ref": c["fipe_m"]} if c["fipe_v"] else {}), "fotos": [base(u) for u in c["raw"]]} for c in reversed(carros)],
           open("carros.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 ok = {c["id"] for c in carros}
 os.makedirs("carro", exist_ok=True)
