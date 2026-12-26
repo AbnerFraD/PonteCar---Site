@@ -105,7 +105,7 @@ preco_msg = lambda c: f'De ~{reais(c["de"])}~ por *{reais(c["valor"])}*\n🎉 {O
 
 # FIPE: colunas opcionais fipe (valor) e fipe_ref (mm/aaaa). O selo só aparece com o preço em vigor abaixo da FIPE, e some no dia 11
 # do mês seguinte ao da referência, para não anunciar FIPE velha. Mostra o desconto do jeito que parece maior:
-# R$ 5 mil ou mais, em reais; 3% ou mais, em porcentagem (arredondada para baixo); menos que isso, sem número.
+# mais de R$ 5 mil, em reais; até R$ 5 mil e mais de 5%, em porcentagem (arredondada para baixo); até 5%, sem número.
 # Mesma regra no index.html (função fipe).
 def ler_fipe(r):
     m = re.search(r"(\d{1,2})/(\d{4})$", r.get("fipe_ref", ""))
@@ -122,7 +122,7 @@ def selo_fipe(c):
         return ""
     dif = c["fipe_v"] - c["valor"]
     pct = dif * 100 // c["fipe_v"]
-    txt = f"{reais(dif)} abaixo" if dif >= 5000 else f"{pct}% abaixo" if pct >= 3 else "Abaixo"
+    txt = f"{reais(dif)} abaixo" if dif > 5000 else f"{pct}% abaixo" if dif * 20 > c["fipe_v"] else "Abaixo"
     return f'<span class="lau"><span aria-hidden="true">✅</span>{txt} da FIPE</span> '
 
 carros, problemas = [], []
