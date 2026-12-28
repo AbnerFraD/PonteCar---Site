@@ -24,7 +24,7 @@ textarea{padding:10px 12px;line-height:1.4;resize:vertical}form{margin-top:12px}
 <form id="f" data-clarity-mask="true">
 <label>Nome<input id="n" required maxlength="60" autocomplete="name"></label>
 <label>Cidade<input id="d" required maxlength="60" autocomplete="address-level2" placeholder="Ex.: Araraquara"></label>
-<label>Quanto pretende investir?<select id="v" required><option value="">Escolha</option><option>R$ 40 a 60 mil</option><option>R$ 60 a 100 mil</option><option>Acima de R$ 100 mil</option></select></label>
+<label>Quanto pretende investir?<input id="v" required inputmode="numeric" maxlength="20" autocomplete="off" placeholder="Ex.: R$ 60.000"></label>
 <label>Quando pretende investir?<select id="q" required><option value="">Escolha</option><option>O quanto antes</option><option>Nos próximos 30 dias</option><option>De 1 a 3 meses</option><option>Ainda estou só conhecendo</option></select></label>
 <label>Já comprou carro para revender?<select id="p" required><option value="">Escolha</option><option>Nunca</option><option>Algumas vezes</option><option>Faço isso sempre</option></select></label>
 <label>Tem alguma dúvida? <small>(opcional)</small><textarea id="o" rows="3" maxlength="500" placeholder="Escreva aqui o que quiser saber"></textarea></label>
@@ -38,7 +38,10 @@ textarea{padding:10px 12px;line-height:1.4;resize:vertical}form{margin-top:12px}
 <script src="/sh.js"></script><script src="/px.js"></script>
 <script>
 const $=i=>document.getElementById(i);
-$('f').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim();
+// Valor em texto livre: ao sair do campo vira "R$ 60.000"; menos de 1.000 vira milhar (60 = 60 mil). "1 milhão" fica como foi escrito.
+const acerta=()=>{const c=$('v'),v=c.value.trim();if(/\d\s*milh/i.test(v))return;const n=+v.replace(/,\d{0,2}$/,'').replace(/\D/g,'');c.value=n?'R$ '+(n<1000?n*1000:n).toLocaleString('pt-BR'):''};
+$('v').onblur=acerta;
+$('f').onsubmit=e=>{e.preventDefault();acerta();if(!$('v').value){$('v').focus();return}const t=i=>$(i).value.trim();
  const m=`Olá, Abner! Vim pelo site da Ponte Car.\n\n💼 *Quero conversar sobre investir em carros*\n\n👤 *Nome:* ${t('n')}\n📍 *Cidade:* ${t('d')}\n💰 *Valor para investir:* ${t('v')}\n📅 *Quando pretende investir:* ${t('q')}\n🔁 *Já comprou para revender?* ${t('p')}`+(t('o')?`\n\n❓ *Dúvida:* ${t('o')}`:'');
  window.pcEvento&&pcEvento('InteresseInvestidor',{});
  const u='https://wa.me/5516996177428?text='+encodeURIComponent(m);
